@@ -26,6 +26,9 @@ const answer = n => {
   return { date: dayId(n), oldest: n >= 2, wall: sum(mine), active: sum(mine), tools: mine.length * 3, typed: mine.length, first: mine[0]?.from || null, last: mine.at(-1)?.to || null, carried: false, background: [],
     places: group(mine).map(p => ({ ...p, hidden: hidden.has(p.place) })), not_counted: group(all.filter(s => skipped.has(s.place))), sessions: mine };
 };
+// 1 to 10 hours, ten days ago to yesterday; half of each day is done by now. None of them until the end of this test
+let past = [];
+const LATELY = () => past.map((h, i) => ({ date: dayId(past.length - i), wall: h === null ? null : h * 3600, by_now: h === null ? null : h * 1800 }));
 window.serve = async (url, how) => {
   const u = new URL(url, "http://x"), ok = data => ({ ok: true, json: async () => data });
   if (u.pathname.endsWith("/api/day")) {
@@ -34,6 +37,7 @@ window.serve = async (url, how) => {
     if (slowDay) await wait(slowDay);
     return failDay || n < 1 ? { ok: false } : ok(answer(n));
   }
+  if (u.pathname.endsWith("/api/days")) return ok(LATELY());
   if (u.pathname.endsWith("/mark")) {
     const m = JSON.parse(how.body); saved.push(`${m.do} ${m.place} ${m.date}`);
     if (how.headers["X-Tiny-Pal"] !== "1") bad.push("mark without the header");
@@ -115,6 +119,30 @@ window.serve = async (url, how) => {
   same("counted again", `${names()} ${hours()}`, `shop,blog ${before}`);
   await click($("dayPrev")); await pick("notes", "hide"); same("on a past day", `${names()} ${saved.at(-1)}`, ` hide notes ${dayId(1)}`); await click(doc.querySelector(".tl-again"), 150); same("and back", names(), "notes"); await click($("dayBack"));
   failMark = true; await pick("blog", "hide"); same("not saved: the row stays", names(), "shop,blog"); like("and it says so", t(".tl-note") || "", /config\.json/);
+  failMark = false;
+
+  // ---- more or less than usual, and the last 30 days ----
+  const W = TH ? { more: "มากกว่าปกติ", less: "น้อยกว่าปกติ", as: "พอ ๆ กับปกติ", none: "ไม่มีงาน", unread: "ยังอ่านไม่เสร็จ" } : { more: "More than usual", less: "Less than usual", as: "About as usual", none: "No jobs", unread: "Not read yet" };
+  const word = () => t("#usual b") || "", bars = () => [...doc.querySelectorAll(".bars-plot [data-day]")], read = () => t("#barsRead .word"), day0 = sec => ({ ...answer(0), wall: sec });
+  same("no past days: no bars", $("barsBtn").hidden, true); same("the chat has nothing to say", w.tinyPalDays.long(), null);
+  past = [1, 2, 3, 4, 5, 6]; await w.loadDays(); same("six days are too few", word(), ""); same("but there are bars", $("barsBtn").hidden, false);
+  past = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; await w.loadDays(); // usual: 3.25 to 7.75 h, by now 1.6 to 3.9 h
+  w.drawToday(day0(3600)); same("less by now", word(), W.less);
+  w.drawToday(day0(3 * 3600)); same("as usual by now", word(), W.as); like("how much is usual", $("usual").textContent, /1\.5–4 /);
+  w.drawToday(day0(4 * 3600)); same("more by now", word(), W.more);
+  await click($("barsBtn")); same("the bars, in place of Latest", `${shown("bars")} ${shown("latest")} ${$("barsBtn").getAttribute("aria-expanded")}`, "true false true");
+  same("a bar for each day", bars().length, 11); like("usual for a whole day", t(".bars-sum"), /3\.5–8|3–7\.5|3\.5–7\.5|3–8/); like("the most", t(".bars-sum"), /10\.0/); like("over 8 hours", t(".bars-sum div:last-child"), /2/);
+  like("today so far", read(), TH ? /^มากกว่าปกติของเวลานี้ \(1\.5–4 ชม\.\)$/ : /^More than usual by now \(1\.5–4 h\)$/);
+  await click($("whyTime")); same("where the time went takes its place", `${shown("spent")} ${shown("bars")} ${$("barsBtn").getAttribute("aria-expanded")}`, "true false false"); await click($("barsBtn")); same("and back", `${shown("spent")} ${shown("bars")}`, "false true");
+  const key = (k, el = doc.activeElement) => el.dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true }));
+  bars().at(-1).focus(); key("ArrowLeft"); same("the arrows read a day", `${read()} ${doc.activeElement.dataset.day}`, `${W.more} ${dayId(1)}`); same("without leaving today", $("dayBack").hidden, true);
+  w.drawToday(day0(4 * 3600 + 60)); same("drawn again: the focus stays", doc.activeElement.dataset.day, dayId(1)); key("Home"); same("the oldest", read(), W.less); key("End"); same("today", doc.activeElement.dataset.day, dayId(0));
+  await click(bars().at(-2)); same("a click opens the day", `${names()} ${$("dayBack").hidden}`, "notes false"); same("marked", bars().find(b => b.getAttribute("aria-pressed") === "true")?.dataset.day, dayId(1)); same("its own word", word(), W.less); like("against whole days", $("usual").textContent, TH ? /ปกติทำวันละ/ : /Other days/);
+  await click($("dayBack")); past = [1, 2, 3, 4, 5, 6, 7, 8, 0, null]; await w.loadDays();
+  same("a day not read yet, and one without jobs", bars().slice(-3, -1).map(b => b.getAttribute("aria-label").includes(W.none) + "/" + b.getAttribute("aria-label").includes(W.unread)).join(), "true/false,false/true");
+  same("not a lot", w.tinyPalDays.heavy(), false); past = [9, 2, 9, 2, 9, 9, 9]; await w.loadDays(); same("a lot", `${w.tinyPalDays.heavy()} ${w.tinyPalDays.long()}`, "true 5");
+  past = [0, 0, 0, 0, 0, 0, 0, 0]; await w.loadDays(); same("nothing to compare with", word(), "");
+  key("Escape", bars().at(-1)); same("Escape closes the bars", `${shown("bars")} ${shown("latest")} ${doc.activeElement.id}`, "false true barsBtn");
 })().catch(e => bad.push(String(e.stack || e))).finally(() => { out.textContent = (bad.join("\n") || "PAST-OK") + "\nEND"; });
 </script>
 </body>

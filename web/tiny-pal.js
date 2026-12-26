@@ -154,6 +154,8 @@ let today = null;
 const TIRED_HOURS = 8; // clock hours of AI work since the last long rest (2 hours, agent_log.py REST_SEC): tired face, and the voice suggests a break once
 const SPENT_HOURS = 10; // counted the same way: worn out
 // the day it was chosen (meet.js): too new to feel lonely
+// the mood in today's panel. Calm because of the hours: the ring above it already says how many
+const moodHtml = m => `<b>${tr("ตอนนี้รู้สึก", "Mood right now: ")}${esc(m.name)}</b>${m.key === "calm" && today?.sessions?.length ? "" : ` ${esc(m.why)}`}`;
 const newHere = () => { try { return localStorage.getItem("tinyPal.metOn") === new Date().toDateString(); } catch { return false; } };
 // when the count since the last long rest began: it is not the count of the whole day, so say from when. " since 07:55"
 function sinceRest(T) {
@@ -960,7 +962,7 @@ function paintLive(v) {
   // the reason can change while the mood stays (more hours, today's numbers just loaded): update it every poll
   window.tinyPalMood = v.mood;
   const moodLine = document.getElementById("mood"); // full screen: shown under today's numbers
-  if (moodLine && v.mood) moodLine.innerHTML = `<b>${tr("ตอนนี้รู้สึก", "Mood right now: ")}${esc(v.mood.name)}</b> ${esc(v.mood.why)}`;
+  if (moodLine && v.mood) moodLine.innerHTML = moodHtml(v.mood);
   const openKey = live.querySelector(".card.pop")?.dataset.key;
   if (v.sig === lastSig) {
     setScan(live, v.scanning, lead?.task, lead?.name);
@@ -1151,7 +1153,7 @@ async function pollPace() {
     if (readingDay) { readingDay = null; repaint(); tellReading(); }
     dispatchEvent(new CustomEvent("tinypal:today", { detail: d })); // pages that show today's numbers draw from this one fetch
     const moodLine = document.getElementById("mood"); // today's numbers just came in: give the mood line its real reason now, not on the next poll
-    if (moodLine && liveDetail.size) { const m = moodOf([...liveDetail.values()], window.tinyPalConflicts || []); window.tinyPalMood = m; moodLine.innerHTML = `<b>${tr("ตอนนี้รู้สึก", "Mood right now: ")}${esc(m.name)}</b> ${esc(m.why)}`; }
+    if (moodLine && liveDetail.size) { const m = moodOf([...liveDetail.values()], window.tinyPalConflicts || []); window.tinyPalMood = m; moodLine.innerHTML = moodHtml(m); }
     const now = Date.now();
     toolSamples.push([now, d.tools]);
     while (toolSamples.length > 2 && now - toolSamples[1][0] >= 60000) toolSamples.shift();

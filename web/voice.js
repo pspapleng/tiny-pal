@@ -177,7 +177,7 @@
       return;
     }
     if (newVersion(v) || welcomeBack(v) || specialDay(v)) return;
-    if (late(live) || rest(live) || stretch(live)) return;
+    if (late(live) || rest(live) || stretch(live) || heavy(live)) return;
     morning(v, live); // again here: on the first look the audio may not have started yet
     diaryDone(live);
   };
@@ -356,6 +356,20 @@
     const mins = sitTurns() * cfg.breakEvery, h = mins / 60;
     speak(live, tr(`คุยกับ AI มา ${h < 1 ? `${mins} นาที` : `${Math.floor(h)} ชั่วโมง${h % 1 ? "ครึ่ง" : ""}`}ติดกันแล้ว ลุกไปยืดเส้น พักตาสัก 10 นาทีนะ`,
       `You have been writing to the AI for ${h < 1 ? `${mins} minutes` : nOf(h, "hour")}. Get up, stretch, and rest your eyes for 10 minutes`), "sleep", { must: true });
+    return true;
+  }
+
+  // long days in a row (index.html counts them): suggest stopping early, at most once in 7 days, as it looks back on 7
+  function heavy(live) {
+    const n = window.tinyPalDays?.heavy() && window.tinyPalDays.long();
+    if (!n || !cfg.stopAt || !today?.sessions?.length || !canTell(live)) return false;
+    try {
+      const now = +new Date();
+      if (now - (+localStorage.getItem(KEY + ".heavy") || 0) < 7 * 86400000) return false;
+      localStorage.setItem(KEY + ".heavy", now);
+    } catch { return false; }
+    speak(live, tr(`ช่วงนี้ทำงานหนักนะ เกิน ${TIRED_HOURS} ชั่วโมงมา ${n} วันแล้วใน 7 วัน วันนี้เลิกเร็วหน่อยไหม`,
+      `AI worked over ${TIRED_HOURS} hours on ${n} of the last 7 days. Shall we stop early today?`), "sleep", { must: true });
     return true;
   }
 

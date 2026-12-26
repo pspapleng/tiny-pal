@@ -70,6 +70,16 @@ const BREAK = (th, en) => TH ? `คุยกับ AI มา ${th}ติดก�
   at(2, "05:01"); day({}); await says("6 hours later", "");
   same("no pop-up unless turned on", shown.length, 0);
 
+  // long days in a row: said once in 7 days, only on a day with work, and never when the suggestion to stop is off
+  const HEAVY = TH ? "มา 4 วันแล้วใน 7 วัน" : "on 4 of the last 7 days";
+  let long = 3; window.tinyPalDays = { long: () => long, heavy: () => long >= 4 };
+  const work = { sessions: [{}] };
+  at(10, "10:00"); day(work); await says("three long days", "");
+  long = 4; day({}); await says("a day without work", "");
+  pick("stopAt", ""); day(work); await says("long days, turned off", ""); pick("stopAt", "8h");
+  await says("four long days", HEAVY); await says("and once", ""); at(16, "10:00"); await says("six days later", ""); at(17, "10:01"); await says("seven days later", HEAVY);
+  delete window.tinyPalDays; pick("stopAt", "23:00"); at(2, "05:01"); day({}); await tick();
+
   const popup = document.querySelector("[data-k=popup]"); popup.checked = true; popup.dispatchEvent(new Event("input", { bubbles: true }));
   document.querySelector(".voice-btn").click(); await new Promise(r => setTimeout(r, 30)); // alerts only
   same("alerts only", kept("sound"), "alerts");

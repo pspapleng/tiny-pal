@@ -489,6 +489,12 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception:  # the page says it could not be read, and asks again
                 traceback.print_exc()
                 return self.send_error(500)
+        if path == "/api/days":  # the last 30 days, for the bars and for what is usual
+            try:
+                return self.send_json(days.lately(datetime.now()))
+            except Exception:
+                traceback.print_exc()
+                return self.send_error(500)
         if path in API:
             try:
                 data = API[path]()

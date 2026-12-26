@@ -59,6 +59,7 @@ class Server(Case):
         for bad in ("[]", "{", '{"place": "app", "do": "x"}', '{"do": "hide"}', '{"place": "app", "do": ["hide"]}', '{"place": "app", "do": "hide", "date": "x"}'):
             assert self.ask("POST", "/mark", body=bad, **OURS)[0] == 400, bad
         assert self.ask("GET", "/api/day?date=2020-01-01")[0] == 200
+        assert self.ask("GET", "/api/days")[0] == 200
         for bad in ("/api/day", "/api/day?date=../x", "/api/day?date=2999-01-01"):
             assert self.ask("GET", bad)[0] == 400, bad
 

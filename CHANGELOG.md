@@ -2,6 +2,12 @@
 
 Changes people will notice, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## Unreleased
+
+- See whether a day is more or less than usual: the line under the ring compares today with your other days at the same time of day, and a past day with whole days. It starts after 7 days with work
+- The last 30 days as bars: press the button beside "Today". A band shows what is usual, and under it are the day with the most work and how many days went over 8 hours. Click a bar to open that day
+- After 4 or more days of over 8 hours in the last 7, the character suggests stopping early, at most once in 7 days. Turning off "Suggest stopping" turns this off too. In the chat you can ask "Has it been too much lately?"
+
 ## 0.1.9 (2026-12-26)
 
 - The character gets more tired the longer AI works. At 8 hours it has a new face: one eye shut, panting. At 10 hours it is worn out: both eyes droop, and each of the five slumps in its own way

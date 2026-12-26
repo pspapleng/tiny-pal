@@ -140,6 +140,13 @@ const QA = (() => {
     { cat: "today", q: tr("วันนี้เริ่มงานกี่โมง", "When did work start today?"), pri: () => 0,
       // work that ran past midnight starts today at 00:00: say it went on from last night instead
       a: c => c.today?.first ? [tr(`${c.today.carried ? "วันนี้ทำต่อจากเมื่อคืน งานลากข้ามเที่ยงคืนมา" : `วันนี้งานแรกเริ่ม ${c.today.first}`}${c.today.idle != null ? ` งานขยับล่าสุดเมื่อ ${mins(c.today.idle)}ก่อน` : ""}`, `${c.today.carried ? "Work went on past midnight from last night" : `The first job today started at ${c.today.first}`}${c.today.idle != null ? `. The last move was ${mins(c.today.idle)} ago` : ""}`), "done"] : NONE_TODAY },
+    { cat: "today", q: tr("ช่วงนี้ทำงานหนักไปไหม", "Has it been too much lately?"), pri: () => window.tinyPalDays?.heavy() ? 5 : 1,
+      a: () => {
+        const n = window.tinyPalDays?.long();
+        if (n == null) return [tr("ยังไม่มีข้อมูลของวันก่อน ๆ เลย ลองถามใหม่ทีหลังนะ", "I don't have the past days yet. Ask me again later"), "sleep"];
+        return window.tinyPalDays.heavy() ? [tr(`ช่วงนี้ทำงานหนักนะ เกิน ${tired} ชั่วโมงมา ${n} วันแล้วใน 7 วัน วันนี้เลิกเร็วหน่อยก็ดี`, `It has been a lot. AI worked over ${tired} hours on ${n} of the last 7 days. Stopping early today would be good`), "sleep"]
+          : [tr(`ยังไม่หนักนะ 7 วันที่ผ่านมา${n ? `เกิน ${tired} ชั่วโมงแค่ ${n} วัน` : `ไม่มีวันไหนเกิน ${tired} ชั่วโมงเลย`}`, `Not too much. AI worked over ${tired} hours on ${n || "none"} of the last 7 days`), "done"];
+      } },
     { cat: "today", q: tr("ควรพักไหม", "Should I take a break?"), pri: c => late() || run(c) >= tired || (c.today?.sit || 0) >= sitMax() ? 6 : 0,
       a: c => {
         const h = run(c);

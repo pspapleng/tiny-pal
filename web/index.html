@@ -217,9 +217,42 @@
 
   /* where the time went: takes the place of Latest, so the character stays in view */
   .today #ring { cursor: pointer; } .today #ring:hover { filter: brightness(1.25); }
+  /* more or less than usual: the blue stretch is usual, the white mark is the day in view */
+  .usual { margin: 10px 0 0; font-size: 13px; color: var(--dim); text-wrap: pretty; } .usual:empty, .now-reading .usual { display: none; }
+  .usual b { display: block; color: #fff; font-weight: 600; font-size: 15px; }
+  .usual-line { position: relative; display: block; height: 6px; margin: 7px 0 8px; background: rgba(255, 255, 255, .1); border-radius: 3px; }
+  .usual-line i { position: absolute; top: 0; bottom: 0; min-width: 4px; background: #1BA9C6; border-radius: 3px; }
+  .usual-line em { position: absolute; top: -4px; width: 4px; height: 14px; transform: translateX(-50%); background: #fff; border-radius: 2px; box-shadow: 0 0 0 2px #080D1C; }
+  .past-day .past-line { margin-top: 2px; }
+
+  /* the last 30 days as bars: also in the place of Latest */
+  .day-nav .bars-btn { width: 28px; padding: 0; display: grid; place-items: center; flex: none; border-color: var(--line); }
+  .day-nav .bars-btn[hidden] { display: none; }
+  .day-nav .bars-btn[aria-expanded="true"] { background: rgba(0, 229, 255, .18); border-color: var(--cyan); }
+  .bars-btn svg { width: 15px; height: 15px; }
+  #bars { overflow-x: hidden; } #bars h2 .w { color: inherit; font: inherit; }
+  #bars button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+  .bars-read { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; margin: 0 0 8px; font-size: 13px; color: var(--dim); }
+  .bars-read strong { color: #fff; font-weight: 600; font-size: 14px; }
+  .bars-read .word { grid-column: 1 / -1; min-height: 1.5em; color: #fff; }
+  :is(.bars-read, .bars-sum) b { color: #fff; font: 700 15px "Chakra Petch", sans-serif; }
+  .bars-plot { position: relative; height: 88px; display: flex; border-bottom: 1px solid var(--line); }
+  .bars-plot button { position: relative; flex: 1; min-width: 0; max-width: 24px; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+  .bars-plot i { position: absolute; left: 1px; right: 1px; bottom: 0; background: #1BA9C6; border-radius: 2px 2px 0 0; }
+  .bars-plot button:hover { background: rgba(0, 229, 255, .1); } .bars-plot button:hover i { background: #5CEBFB; }
+  .bars-plot button[aria-pressed="true"] i { background: #fff; }
+  .bars-plot button[aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); border: 4px solid transparent; border-top: 0; border-bottom: 5px solid #fff; }
+  .bars-usual { position: absolute; left: 0; right: 0; background: rgba(255, 255, 255, .13); border: dashed #FFFFFF90; border-width: 1px 0; pointer-events: none; }
+  .bars-axis { display: flex; justify-content: space-between; margin-top: 9px; font-size: 11.5px; color: var(--dim); }
+  .bars-sum { margin: 6px 0 0; font-size: 13px; }
+  .bars-sum div { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; border-bottom: 1px dashed var(--line); } .bars-sum div:last-child { border: 0; }
+  .bars-sum dt { color: var(--dim); } .bars-sum dt i { display: inline-block; box-sizing: border-box; width: 16px; height: 9px; margin-right: 6px; vertical-align: middle; background: rgba(255, 255, 255, .13); border: dashed #FFFFFF90; border-width: 1px 0; }
+  .bars-sum dd { margin: 0; color: var(--dim); white-space: nowrap; }
+  .bars-sum button { padding: 0 0 0 4px; font: 600 13px "Anuphan", sans-serif; color: var(--cyan); background: none; border: 0; cursor: pointer; } .bars-sum button:hover { color: #fff; }
+
   .why-time { margin: 8px 0 0; padding: 0; font: 600 13px "Anuphan", sans-serif; color: var(--cyan); background: none; border: 0; cursor: pointer; }
   .why-time:hover { color: #fff; }
-  .spent-on #latest, html:not(.spent-on) #spent { display: none; }
+  :is(.spent-on, .bars-on) #latest, html:not(.spent-on) #spent, html:not(.bars-on) #bars { display: none; }
   #spent h2 .w { color: inherit; font: inherit; }
   .spent-close { width: 26px; height: 26px; margin: -4px -4px -4px 0; padding: 0; display: grid; place-items: center; font-size: 15px; color: var(--cyan); background: none; border: 1px solid transparent; cursor: pointer; }
   .spent-close:hover { border-color: var(--cyan); }
@@ -269,7 +302,11 @@
     .panel h2 { margin-bottom: 6px; }
     .today { grid-template-columns: 78px 1fr; gap: 10px; } .today #ring { width: 78px; height: 78px; }
     .stats { row-gap: 3px; }
-    .mood-line { margin-top: 6px; }
+    .mood-line, .usual { margin-top: 6px; } .usual-line { margin: 5px 0 6px; }
+    .bars-plot { height: 56px; } .bars-axis { margin-top: 7px; }
+    .bars-read { grid-template-columns: auto 1fr auto; align-items: baseline; margin-bottom: 4px; } .bars-read .word { grid-area: 1 / 2; min-height: 0; } /* one line */
+    .bars-sum { display: flex; justify-content: space-between; gap: 8px; margin-top: 3px; } .bars-sum div { display: block; padding: 0; border: 0; }
+    .bars-sum dd { white-space: normal; } .bars-sum button { white-space: nowrap; } /* the date goes below only where the column is narrow */
     .tl { gap: 3px 14px; } .tl-track { height: 10px; }
     .time { padding-bottom: 4px; }
   }
@@ -365,13 +402,14 @@
   </main>
 
   <aside class="col right">
-    <section class="panel of-day"><div class="day-nav"><button type="button" class="step" id="dayPrev" disabled></button><h2 id="dayName" aria-live="polite" data-en="Today">วันนี้</h2><button type="button" class="step" id="dayNext" disabled></button><button type="button" class="back" id="dayBack" data-en="Today" hidden>กลับวันนี้</button><span class="hint" tabindex="0" data-en-tip="How long AI has worked today, by the clock: jobs running at the same time count once. The ring is full at 8 hours, and the white line outside it counts on from there" data-tip="วันนี้ AI ทำงานไปกี่ชั่วโมงแล้ว ทำหลายงานพร้อมกันก็นับครั้งเดียว ครบ 8 ชั่วโมงวงจะเต็ม ถ้าเกินจะเห็นเส้นขาวรอบนอก" data-en-label="About today" aria-label="เกี่ยวกับวันนี้"></span></div>
+    <section class="panel of-day"><div class="day-nav"><button type="button" class="step" id="dayPrev" disabled></button><h2 id="dayName" aria-live="polite" data-en="Today">วันนี้</h2><button type="button" class="step" id="dayNext" disabled></button><button type="button" class="bars-btn" id="barsBtn" aria-expanded="false" data-en-label="Compare the last 30 days" aria-label="เทียบ 30 วันล่าสุด" hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 9h2.6v5H2zM6.7 2h2.6v12H6.7zM11.4 6H14v8h-2.6z"/></svg></button><button type="button" class="back" id="dayBack" data-en="Today" hidden>กลับวันนี้</button><span class="hint" tabindex="0" data-en-tip="How long AI has worked today, by the clock: jobs running at the same time count once. The ring is full at 8 hours, and the white line outside it counts on from there" data-tip="วันนี้ AI ทำงานไปกี่ชั่วโมงแล้ว ทำหลายงานพร้อมกันก็นับครั้งเดียว ครบ 8 ชั่วโมงวงจะเต็ม ถ้าเกินจะเห็นเส้นขาวรอบนอก" data-en-label="About today" aria-label="เกี่ยวกับวันนี้"></span></div>
       <div class="today"><svg viewBox="0 0 120 120" id="ring" role="button" tabindex="0" data-en-label="See where the time went" aria-label="ใช้เวลากับอะไรบ้าง"></svg><div class="stats" id="stats"></div></div>
-      <p class="mood-line" id="mood"></p><p class="past-line" id="pastLine"></p><p class="read-line" id="readLine" role="status"></p>
+      <p class="usual" id="usual"></p><p class="mood-line" id="mood"></p><p class="past-line" id="pastLine"></p><p class="read-line" id="readLine" role="status"></p>
       <button type="button" class="why-time" id="whyTime" data-en="See where the time went" hidden>ใช้เวลากับอะไรบ้าง</button>
     </section>
     <section class="panel grow of-day" id="latest"><h2 data-en="Latest" id="latestName">ล่าสุด<span class="hint" tabindex="0" data-en-tip="What happened today, newest on top: jobs that started, stopped, finished or needed a reply. Click an open job to see its card" data-tip="วันนี้มีอะไรเกิดขึ้นบ้าง เรื่องใหม่อยู่บนสุด กดงานที่ยังเปิดอยู่เพื่อดูรายละเอียด" data-en-label="About the latest" aria-label="เกี่ยวกับล่าสุด"></span></h2><ul class="feed" id="feed"><li class="none"><p class="empty" data-en="Reading today's logs…">ขอดูแป๊บนึงว่าวันนี้ทำอะไรไปบ้าง</p></li></ul></section>
     <section class="panel grow of-day" id="spent"><h2><span class="w" data-en="Where the time went">ใช้เวลากับอะไรบ้าง</span><button type="button" class="spent-close" id="spentClose" data-en-label="Close" aria-label="ปิด"></button></h2><div id="spentBody"></div></section>
+    <section class="panel grow of-day" id="bars"><h2><span class="w" data-en="AI worked, last 30 days">AI ทำงาน 30 วันล่าสุด</span><button type="button" class="spent-close" id="barsClose" data-en-label="Close" aria-label="ปิด"></button></h2><div class="bars-read" id="barsRead"></div><div id="barsBody"></div></section>
   </aside>
 
   <section class="panel time of-day"><h2 data-en="Today's timeline" id="timeName">ไทม์ไลน์วันนี้<span class="tl-tools"><span class="tl-step" id="tlRange" role="group" aria-label="ช่วงเวลาที่แสดง" data-en-label="Time shown"><button type="button" data-h="2" data-en="2 h">2 ชม.</button><button type="button" data-h="6" data-en="6 h">6 ชม.</button><button type="button" data-h="12" data-en="12 h">12 ชม.</button><button type="button" data-h="24" data-en="All day">ทั้งวัน</button></span><span class="hint" tabindex="0" data-en-tip="A bar is a stretch of AI work, and a bright bar is a job that is still open. The top row is all projects together. The white line is now. Click the bar of an open job to see its card" data-tip="แถบสีคือช่วงที่ AI ทำงาน สีสว่างคืองานที่ยังเปิดอยู่ แถวบนสุดรวมทุกโปรเจค เส้นขาวคือเวลาตอนนี้ กดแถบสว่างเพื่อดูรายละเอียดงาน" data-en-label="About the timeline" aria-label="เกี่ยวกับไทม์ไลน์"></span></span></h2><div class="tl" id="timeline"></div><button type="button" class="tl-tab" id="tlMore" hidden></button></section>
@@ -630,7 +668,7 @@ function drawDay(d) {
 
   // timeline: a row for all work together, then one row per project (most time first), jobs as bars across 24 hours
   drawTimeline();
-  drawSpent();
+  drawSpent(); drawUsual(); drawBars();
 }
 let tlAll = false, lastOpen = "";
 let tlOpened = "", rowMenu = null, tlNote = 0; // the project with its jobs listed · the open menu of a row · until when "couldn't save" shows
@@ -744,6 +782,7 @@ async function markRow(place, act) {
     const now = await fetch("/api/today", { cache: "no-store" });
     if (now.ok) drawToday(today = await now.json());
     if (date && date === viewing) await loadPast();
+    loadDays();
     window.tinyPalPoll?.(); // the lights around the character
   } catch {
     tlNote = Date.now() + 8000; drawTimeline(); setTimeout(drawTimeline, 8100);
@@ -780,6 +819,7 @@ $("timeline").addEventListener("click", e => {
 // ---- where the time went: the ring or the line under it opens the list in place of Latest ----
 $("spentClose").innerHTML = icon("close");
 function openSpent(on) {
+  if (on) openBars(false);
   document.documentElement.classList.toggle("spent-on", on);
   drawSpent();
   (on ? $("spentClose") : $("whyTime")).focus({ preventScroll: true });
@@ -823,7 +863,8 @@ function showDay(id) {
   wordOf("timeName").nodeValue = name ? tr(`ไทม์ไลน์ ${name}`, `Timeline ${name}`) : plainNames.timeName;
   $("dayBack").hidden = $("dayNext").disabled = !id;
   $("dayPrev").disabled = false;
-  $("pastLine").textContent = $("readLine").textContent = "";
+  $("pastLine").textContent = $("readLine").textContent = $("usual").textContent = "";
+  drawBars();
   clearTimeout(pastT);
   if (!id) return drawDay(lastDay);
   loadPast();
@@ -853,6 +894,99 @@ async function loadPast(again = false) {
 $("dayPrev").onclick = () => showDay(dayFrom(viewing, -1));
 $("dayNext").onclick = () => showDay(dayFrom(viewing, 1));
 $("dayBack").onclick = () => { showDay(""); $("dayPrev").focus({ preventScroll: true }); };
+
+// ---- more or less than usual: under the ring for the day in view, and as bars for the last 30 days ----
+let lately = [], barsAt = ""; // the finished days, oldest first (/api/days) · the bar under the pointer or the keyboard
+const thisDay = () => dateId(new Date()), barsOn = () => document.documentElement.classList.contains("bars-on");
+const hoursOf = sec => (sec / 3600).toFixed(1), H = tr("ชม.", "h");
+// usual is where the middle half of the working days fall: one long day would pull an average up. Today is compared with
+// the other days at this time of day. Under 7 working days there is no usual yet
+function usualOf(id) {
+  const list = lately.filter(d => d.wall >= 60).map(d => id === thisDay() ? d.by_now : d.wall).sort((a, b) => a - b);
+  const cut = q => { const i = (list.length - 1) * q, a = Math.floor(i); return list[a] + ((list[a + 1] ?? list[a]) - list[a]) * (i - a); };
+  return list.length < 7 ? null : { lo: cut(.25), hi: cut(.75), top: list[list.length - 1] };
+}
+function wordOfDay(id, wall) {
+  const u = usualOf(id);
+  return wall == null ? tr("ยังอ่านไม่เสร็จ", "Not read yet") : !wall ? tr("ไม่มีงาน", "No jobs") : !u ? "" : wall > u.hi ? tr("มากกว่าปกติ", "More than usual") : wall < u.lo ? tr("น้อยกว่าปกติ", "Less than usual") : tr("พอ ๆ กับปกติ", "About as usual");
+}
+const halfHours = sec => Math.round(sec / 1800) / 2;
+const usualRange = u => halfHours(u.lo) === halfHours(u.hi) ? `${halfHours(u.hi)}` : `${halfHours(u.lo)}–${halfHours(u.hi)}`;
+function drawUsual() {
+  const d = dayInView(), id = viewing || thisDay(), u = usualOf(id);
+  if (!d?.sessions?.length || !d.wall || !u) { $("usual").textContent = ""; return; }
+  const full = Math.max(u.top, d.wall) * 1.04, at = sec => `${sec / full * 100}%`, hi = halfHours(u.hi);
+  const much = !hi ? tr("ไม่ถึงครึ่งชั่วโมง", "under half an hour") : !halfHours(u.lo) ? tr(`ไม่เกิน ${hi} ชั่วโมง`, `up to ${nOf(hi, "hour")}`) : tr(`ราว ${usualRange(u)} ชั่วโมง`, `about ${usualRange(u)} hour${usualRange(u) === "1" ? "" : "s"}`);
+  $("usual").innerHTML = `<b>${wordOfDay(id, d.wall)}</b><span class="usual-line" aria-hidden="true"><i style="left:${at(u.lo)};width:${at(u.hi - u.lo)}"></i><em style="left:${at(d.wall)}"></em></span>${viewing ? tr(`ปกติทำวันละ${much}`, `Other days are often ${much}`) : tr(`ปกติเวลานี้ทำไปแล้ว${much}`, `By this time it is often ${much}`)}`;
+}
+const allDays = () => [...lately.filter(d => d.date < thisDay()), ...(lastDay ? [{ date: thisDay(), wall: lastDay.wall ?? lastDay.active }] : [])];
+const dayWords = (id, opt) => new Date(`${id}T12:00`).toLocaleDateString(LOCALE, { day: "numeric", month: "short", ...opt });
+const longDay = id => id === thisDay() ? tr("วันนี้", "Today") : dayWords(id, { weekday: "short" });
+const barOf = id => $("barsBody").querySelector(`.bars-plot [data-day="${id}"]`);
+function readBar() {
+  const d = allDays().find(x => x.date === (barsAt || viewing || thisDay())), word = d && wordOfDay(d.date, d.wall), u = d?.date === thisDay() && d.wall && usualOf(d.date);
+  const much = u && halfHours(u.hi) ? ` (${usualRange(u)} ${H})` : ""; // usual by this time of day; the one under the bars is for whole days
+  $("barsRead").innerHTML = d ? `<strong>${longDay(d.date)}</strong><span><b>${d.wall == null ? "–" : hoursOf(d.wall)}</b> ${H}</span><span class="word">${u ? tr(`${word}ของเวลานี้${much}`, `${word} by now${much}`) : word}</span>` : "";
+}
+function drawBars() {
+  $("barsBtn").hidden = !lately.length;
+  if (!barsOn()) return;
+  const list = allDays();
+  if (!list.length) return;
+  const u = usualOf(""), top = Math.max(1, ...list.map(d => d.wall || 0)) * 1.04, best = list.reduce((a, b) => (b.wall || 0) > (a.wall || 0) ? b : a);
+  const at = viewing || thisDay(), pick = list.some(d => d.date === at) ? at : list[list.length - 1].date;
+  const html = `
+    <div class="bars-plot" role="group" aria-label="${tr("เวลาที่ AI ทำงานในแต่ละวัน ใช้ลูกศรซ้ายขวาเลื่อนวัน", "How long AI worked each day. The left and right arrows move between days")}">${u ? `<span class="bars-usual" style="bottom:${u.lo / top * 100}%;height:${(u.hi - u.lo) / top * 100}%"></span>` : ""}${list.map(d => `<button type="button" data-day="${d.date}" tabindex="${d.date === pick ? 0 : -1}" aria-pressed="${d.date === at}" aria-label="${longDay(d.date)} ${d.wall == null ? "" : `${hoursOf(d.wall)} ${H} `}${wordOfDay(d.date, d.wall)}"><i style="height:${d.wall ? Math.max(1.5, d.wall / top * 100) : 0}%"></i></button>`).join("")}</div>
+    <div class="bars-axis">${list.length > 1 ? `<span>${dayWords(list[0].date)}</span>` : ""}${list.length > 9 ? `<span>${dayWords(list[Math.floor(list.length / 2)].date)}</span>` : ""}<span>${tr("วันนี้", "Today")}</span></div>
+    <dl class="bars-sum"><div><dt>${tr("มากสุด", "Most")}</dt><dd><b>${hoursOf(best.wall || 0)}</b> ${H}<button type="button" data-day="${best.date}">${best.date === thisDay() ? tr("วันนี้", "Today") : dayWords(best.date)}</button></dd></div>
+    ${u ? `<div><dt><i></i>${tr("ปกติ", "Usual")}</dt><dd><b>${usualRange(u)}</b> ${H}</dd></div>` : ""}
+    <div><dt>${tr(`เกิน ${TIRED_HOURS} ชม.`, `Over ${TIRED_HOURS} h`)}</dt><dd><b>${list.filter(d => d.wall > TIRED_HOURS * 3600).length}</b> ${tr("วัน", "days")}</dd></div></dl>`;
+  if (html !== drawBars.last) {
+    const held = document.activeElement?.closest?.(".bars-plot [data-day]")?.dataset.day;
+    $("barsBody").innerHTML = drawBars.last = html;
+    if (held) holdBar(held); // drawn again: the bar in use keeps the focus
+    lookLists();
+  }
+  readBar();
+}
+function holdBar(id) {
+  const b = barOf(id);
+  if (!b) return;
+  $("barsBody").querySelectorAll(".bars-plot [tabindex='0']").forEach(x => x.tabIndex = -1);
+  b.tabIndex = 0; b.focus({ preventScroll: true });
+}
+function openBars(on) {
+  if (on) document.documentElement.classList.remove("spent-on");
+  document.documentElement.classList.toggle("bars-on", on);
+  $("barsBtn").setAttribute("aria-expanded", String(on));
+  barsAt = "";
+  drawSpent(); drawBars();
+}
+$("barsClose").innerHTML = icon("close");
+$("barsBtn").title = $("barsBtn").getAttribute("aria-label");
+$("barsBtn").onclick = () => openBars(!barsOn());
+$("barsClose").onclick = () => { openBars(false); $("barsBtn").focus({ preventScroll: true }); };
+$("bars").addEventListener("click", e => { const id = e.target.closest("[data-day]")?.dataset.day; if (id) { barsAt = ""; showDay(id); holdBar(id); } });
+$("bars").addEventListener("pointerover", e => { barsAt = e.target.closest(".bars-plot [data-day]")?.dataset.day || ""; readBar(); });
+$("bars").addEventListener("pointerleave", () => { barsAt = ""; readBar(); });
+$("bars").addEventListener("keydown", e => {
+  if (e.key === "Escape") return $("barsClose").click();
+  const list = [...$("barsBody").querySelectorAll(".bars-plot [data-day]")], i = list.indexOf(e.target.closest(".bars-plot [data-day]"));
+  const to = i < 0 ? null : list[{ ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: list.length - 1 }[e.key]];
+  if (to) { e.preventDefault(); holdBar(to.dataset.day); barsAt = to.dataset.day; readBar(); }
+});
+async function loadDays() {
+  try {
+    const r = await fetch("/api/days", { cache: "no-store" }), d = r.ok && await r.json();
+    if (!Array.isArray(d)) return;
+    lately = d; drawUsual(); drawBars();
+  } catch {} // the server is away: the page already says so
+}
+loadDays(); setInterval(loadDays, 60000);
+// for the character and the chat: over TIRED_HOURS on at least 4 of the last 7 days is a lot. null: no past days yet
+const longDays = () => lately.length ? lately.slice(-7).filter(d => d.wall > TIRED_HOURS * 3600).length : null;
+window.tinyPalDays = { long: longDays, heavy: () => longDays() >= 4 };
+
 // a bar of a job that is still open opens the same card as its orb
 $("timeline").addEventListener("click", e => {
   const i = e.target.closest("i[data-key]");

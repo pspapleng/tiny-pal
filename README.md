@@ -91,7 +91,7 @@ Click a light to see what that job is doing.
   <img src="docs/light.webp" alt="A click on one of the lights around the character opens a card with that job's name, what it is doing and how full its context is" width="100%">
 </picture>
 
-The timeline shows which projects Claude worked on today, and when. If there are many, press the button to see them all. Click a project's name to see each job, and use the arrows beside Today to look at past days.
+The timeline shows which projects Claude worked on today, and when. If there are many, press the button to see them all. Click a project's name to see each job, and use the arrows beside Today to look at past days. The line under the ring says whether the day is more or less than usual, and the button with the bars compares the last 30 days.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/timeline-still.webp">

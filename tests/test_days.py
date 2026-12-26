@@ -65,6 +65,22 @@ class Days(Case):
             want.pop()  # yesterday is kept a little later
         self.assertEqual(got, want)
 
+    def test_the_last_days_side_by_side(self):
+        """by_now stops at this time of day; a day not read yet has no number; background jobs and left out projects stay out"""
+        self.work("one", "/w/app", 9, 20)
+        self.work("two", "/w/site", 13, 5)
+        now = datetime.combine(date.today(), datetime.min.time()).replace(hour=9, minute=10)
+        seen = days.lately(now)
+        self.assertEqual([d["date"] for d in seen], [(DAY + timedelta(days=i)).isoformat() for i in range(3)])
+        self.assertEqual((seen[0]["wall"], seen[0]["by_now"]), (None, None))
+        self.view()
+        self.assertEqual((days.lately(now)[0]["wall"], days.lately(now)[0]["by_now"]), (1500, 600))
+        self.assertEqual(days.lately(now.replace(hour=8))[0]["by_now"], 0)
+        self.assertEqual(days.lately(now.replace(hour=23))[0]["by_now"], 1500)
+        self.assertEqual(days.lately(now)[0]["wall"], self.view()["wall"])
+        self.assertTrue(a.mark("not_counted_dirs", {"/w/site"}, True))
+        self.assertEqual((days.lately(now)[0]["wall"], self.view()["wall"]), (1200, 1200))
+
     def test_when_a_person_wrote_is_kept(self):
         t = self.at(9)
         ask = {"id": "q", "role": "assistant", "content": [{"type": "tool_use", "id": "q1", "name": "AskUserQuestion", "input": {}}]}

@@ -115,13 +115,36 @@ def _group(jobs, key):
     return sorted(({key: name, "sessions": len(js), "active": clock_time(js)} for name, js in by.items()), key=lambda g: -g["active"])
 
 
+def _counted(jobs):
+    """without background jobs and projects a person left out of the count"""
+    return [j for j in jobs if not j["background"] and not agent_log.marked("not_counted_dirs", j["folder"])]
+
+
+def lately(now, count=30):
+    """how long AI worked on each of the last days before today, oldest first, for the page to say what is usual. by_now: how
+    much of it was done at this time of day. Both are None for a day that is not read yet: keep_missing gets to it"""
+    today, out = now.date(), []
+    day = max(first_day(today), today - timedelta(days=count - 1))
+    while day < today:
+        with _lock:
+            jobs = _load().get(day.isoformat())
+        if jobs is None:
+            out.append({"date": day.isoformat(), "wall": None, "by_now": None})
+        else:
+            mine, at = _counted(jobs), datetime.combine(day, now.time()).astimezone().timestamp()
+            until = [{"spans": [[a, min(b, at)] for a, b in j["spans"] if a < at]} for j in mine]
+            out.append({"date": day.isoformat(), "wall": clock_time(mine), "by_now": round(clock_time(until))})
+        day += timedelta(days=1)
+    return out
+
+
 def view(day, today):
     """one past day for the page, in the shape of today's numbers"""
     jobs = jobs_of(day)
     hm = lambda t: datetime.fromtimestamp(t).strftime("%H:%M")
     aside = lambda j: agent_log.marked("not_counted_dirs", j["folder"])
     own = [j for j in jobs if not j["background"]]
-    mine = [j for j in own if not aside(j)]
+    mine = _counted(jobs)
     hidden = {j["place"] for j in mine if agent_log.marked("hidden_dirs", j["folder"])}
     spans = [s for j in mine for s in j["spans"]]
     return {"date": day.isoformat(), "oldest": day <= first_day(today),
