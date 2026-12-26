@@ -13,6 +13,7 @@ Changes people will notice, newest first. Versions follow [Semantic Versioning](
 - The first screen says what tiny-pal does, and the guide names both colors of a working job: a blue character and a green light
 - A job that has waited for you over 30 minutes is no longer called stuck. The character says that it still waits and for how long, and looks impatient instead of worried
 - Plainer words in both languages, on every page and in the chat: "All quiet now" instead of "No jobs left" while jobs only rest, "Running a command for 15 min" instead of a tool's name, and a skipped update says what to do next
+- If your system asks for less motion, the glints around the character stand still too
 
 ## 0.1.9 (2026-12-26)
 

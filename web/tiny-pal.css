@@ -277,7 +277,7 @@
 
   @media (prefers-reduced-motion: reduce) {
     .heart { animation: none; opacity: .9; }
-    .flake, .body, .body svg, .scan, .wscan, .pad .spin, .pad .sweep, .pad .rev, .pad .blink, .ring, .z, .spark, .edge, .bubble .txt::after { animation: none !important; }
+    .flake, .body, .body svg, .body .glints, .scan, .wscan, .pad .spin, .pad .sweep, .pad .rev, .pad .blink, .ring, .z, .spark, .edge, .bubble .txt::after { animation: none !important; }
   }
 
 /* voice: mouth moves per syllable; speaker button and settings panel */
