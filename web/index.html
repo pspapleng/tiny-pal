@@ -358,6 +358,12 @@
   .calm .jobs .more.need { display: block; }
   .jobs .more button { font: inherit; font-size: 15px; line-height: 1.7; padding: 0; border: 0; background: none; color: var(--dim); cursor: pointer; } .jobs .more button:hover { color: var(--cyan); }
   .calm .mid .win .bubble { font-size: 16px; }
+  /* what only decorates stands still; the character, the lights (slower, tiny-pal.js) and the signs that a job waits keep moving */
+  .calm :is(.rings .r1, .rings .r2, .pad .spin, .pad .sweep, .pad .rev, .flake) { animation: none; }
+  .calm .body svg { opacity: .92 !important; } /* no flicker: this wins over the animation, whose other half moves the character */
+  .calm .scan, .calm .bubble .txt::after { display: none; }
+  .calm .body .glints { animation: none !important; } /* its animation is written on it */
+  .calm .act { --beat: calc(1.6 * var(--slow, 1) / clamp(.7, var(--pace, 1), 1.7)); } /* works at an easier pace (bodies.js) */
   @media (max-width: 900px) {
     .calm .hud-page { min-height: 100vh; grid-template-rows: auto minmax(420px, 1fr) auto; }
     .calm .stage-wrap { height: auto; flex: 1; }

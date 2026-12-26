@@ -76,6 +76,19 @@ const people = n => new Map(Array.from({ length: n }, (_, i) => [`k${i}`, { key:
   same("signs on one line, long list", signs()[0], signs()[1]);
   frame.height = 700; await wait(500);
   same("signs on one line, short window", signs()[0], signs()[1]);
+
+  // panels hidden: decorations stand still, the lights go slower without a jump, and the character and the call for a person stay
+  const page = doc.documentElement, moves = s => w.getComputedStyle(doc.querySelector(s)).animationName !== "none";
+  w.eval('live.className = "win s-work"; live.dataset.state = "work"; live.dataset.sessions = JSON.stringify([{ key: "a", name: "a", st: "working" }])');
+  w.eval('orbs.length = 0; live.innerHTML = \'<div class="stage"><div class="body"></div></div>\'; setup(live, 90)');
+  const turning = () => [".rings .r1", ".pad .spin", ".pad .sweep", ".pad .rev", ".body .glints"].filter(moves).length;
+  const beat = () => w.getComputedStyle(doc.querySelector("#live .act")).getPropertyValue("--beat");
+  const went = () => w.eval(`(() => { const now = lastSec, was = orbit; tick((now + 1) * 1000); return Math.round((orbit - was) * 100) / 100; })()`);
+  page.classList.remove("calm"); same("decorations with panels", turning(), 5); same("the lights in a second", went(), 1);
+  const usual = beat();
+  page.classList.add("calm"); same("decorations without panels", turning(), 0); same("the lights go slower", went(), .35); same("the work goes slower", beat() !== usual, true);
+  same("the character still moves", doc.querySelector("#live .body").getAnimations({ subtree: true }).some(a => a.animationName !== "flicker"), true);
+  page.classList.remove("calm"); same("and all of it again", turning(), 5);
 })().catch(e => bad.push(String(e.stack || e))).finally(() => { out.textContent = (bad.join("\n") || "MAIN-OK") + "\nEND"; });
 </script>
 </body>

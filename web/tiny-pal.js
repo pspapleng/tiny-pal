@@ -266,7 +266,7 @@ function nebula(state, id, mood = "", ownFace = "") {
       <rect x="20" y="36" width="120" height="104" fill="url(#lines${id})"/>
       <rect class="scan" x="20" y="134" width="120" height="14" fill="url(#band${id})"/>
       <path d="M40,124 Q80,146 120,124" stroke="${rim}" stroke-width="6" fill="none" opacity=".35" filter="url(#soft${id})"/>
-      <g style="transform-origin:80px 100px;${state === "work" ? "animation:spin 5s linear infinite" : ""}">${glints}</g>
+      <g class="glints" style="transform-origin:80px 100px;${state === "work" ? "animation:spin 5s linear infinite" : ""}">${glints}</g>
     </g>
     ${crown}
     ${rest ? `<g transform="translate(0 -6)">${face(state, id, mood).replace(/<g class="mouth">[^]*?<\/g>/, `<g class="mouth"><path d="M76,110 Q80,114 84,110" stroke="#06202E" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>`)}</g>` : ownFace || face(state, id, mood)}
@@ -675,8 +675,8 @@ function edge(day, t) {
 // New Year: a firework of the app, far away: smaller and paler, two at a time with a rest after them
 const FAR = [[-112, -44, 0, .62, 0, "#FF9BE2"], [108, -58, .9, .5, 1, "#FFF3B0"], [-92, -74, 4.4, .6, 2, "#C3B1FF"], [122, -28, 5.2, .55, 4, "#FF9BE2"]];
 const farSky = () => FAR.map(([x, y, , size, , c]) => `<g transform="translate(${x} ${y}) scale(${size})"><g fill="${c}" style="display:none"><path stroke="${c}" stroke-opacity=".35" stroke-width="2.5" stroke-linejoin="round"/><path/><path fill="#FFFDF2"/></g></g>`).join("");
-function drawFar(el, t) {
-  FAR.forEach(([, , from, , i], k) => drawBurst(el.children[k].firstChild, i, reduce ? (k < 2 ? CLIMB + .45 : -1) : ((t - from) % 8.8 + 8.8) % 8.8));
+function drawFar(el, t, still) {
+  FAR.forEach(([, , from, , i], k) => drawBurst(el.children[k].firstChild, i, still ? (k < 2 ? CLIMB + .45 : -1) : ((t - from) % 8.8 + 8.8) % 8.8));
 }
 // Lunar New Year: two lanterns on each side, moving a little with the air, with a flame inside
 const HANG = [[-122, 14, 1], [-92, 36, 1.25], [94, 8, .95], [122, 13, 1.1]];
@@ -702,9 +702,11 @@ function heartBalloons(t) {
       + `<g transform="translate(${f1(bx)} ${f1(by)}) rotate(${f1(sway * 1.8)}) scale(${f2(s)})" stroke="${c}" stroke-width=".55" stroke-linejoin="round" stroke-linecap="round"><path d="M-1,5.4L0,3.9L1,5.4Z" fill="${c}"/><path d="M0,4C-3,2.2 -6,-.4 -6,-3A3.2,3.2 0 0 1 0,-4A3.2,3.2 0 0 1 6,-3C6,-.4 3,2.2 0,4Z" fill="${c}" fill-opacity=".38"/><path d="M-4.4,-2.6A1.8,1.8 0 0 1 -3,-4.5" fill="none" stroke="#fff" opacity=".9"/></g>`;
   }).join("") + `<path d="M${kx},${ky}l-4,-3.4v6.4Zl4,-3.4v6.4Z" fill="#FF8BDD"/>`;
 }
-let seasonBack = null, seasonFront = null, seasonDay = "";
+// panels put away on the main page: decorations stand still and the lights go slower (index.html). Not in the floating window
+const isStill = () => !!live?.closest(".calm");
+let seasonBack = null, seasonFront = null, seasonDay = "", seasonDrawn = ""; // drawn: the day whose still picture is up
 function placeSeason(stage, day) { // two layers, behind and before the character; called each time the stage is drawn
-  seasonBack = seasonFront = null; seasonDay = day;
+  seasonBack = seasonFront = null; seasonDay = day; seasonDrawn = "";
   if (!day) return;
   [seasonBack, seasonFront] = ["back", "front"].map(kind => { const el = document.createElementNS(NS, "svg"); el.setAttribute("class", `layer season ${kind}`); el.setAttribute("width", 1); el.setAttribute("height", 1); el.setAttribute("aria-hidden", "true"); return el; });
   stage.querySelector(".pad").after(seasonBack); stage.querySelector(".body").after(seasonFront);
@@ -713,9 +715,11 @@ function placeSeason(stage, day) { // two layers, behind and before the characte
 }
 function drawSeason() {
   if (!seasonBack?.isConnected) return;
-  const t = reduce ? 40 : Date.now() / 1000 % 86400;
+  const still = reduce || isStill(), t = still ? 40 : Date.now() / 1000 % 86400;
+  if (still && seasonDrawn === seasonDay) return;
+  seasonDrawn = still ? seasonDay : "";
   seasonFront.innerHTML = edge(seasonDay, t);
-  if (seasonDay === "01-01") drawFar(seasonBack, t);
+  if (seasonDay === "01-01") drawFar(seasonBack, t, still);
   else if (seasonDay === "lunar") seasonBack.innerHTML = lanterns(t);
   else if (seasonDay === "02-14") seasonBack.innerHTML = heartBalloons(t);
 }
@@ -1630,15 +1634,17 @@ window.tinyPalWire = wire;
 // the wish card stands right of the character: a light that passes there goes behind it, so the year and the tree stay readable
 const overCard = (win, x, y) => win.classList.contains("projecting") && x > 36 && x < 126 && y > -58 && y < 34;
 
-let frames = 0;
+const STILL_PACE = .35; // of the usual speed
+let frames = 0, orbit = 0, lastSec = 0; // orbit: the clock of the lights, so a change of speed does not make them jump
 function tick(t) {
   const sec = t / 1000;
+  orbit += (sec - lastSec) * (isStill() ? STILL_PACE : 1); lastSec = sec;
   drawParty(); drawScene(); drawSeason();
   if (++frames % 6 === 0) lookUnderPointer();
   orbs.forEach(o => {
     let x, y, sc, behind = false;
     if (o.paused && o.x !== undefined) { // glide to its dock beside the card; resume later from the same angle
-      o.pauseT ??= sec;
+      o.pauseT ??= orbit;
       if (o.dock) {
         o.x += (o.dock.x - o.x) * .2; o.y += (o.dock.y - o.y) * .2; o.sc += (1.1 - o.sc) * .2;
         o.el.setAttribute("transform", `translate(${o.x},${o.y}) scale(${o.sc})`);
@@ -1646,16 +1652,16 @@ function tick(t) {
         if (o.el.parentNode !== o.front) o.front.append(o.el);
       }
       o.subs.forEach((d, i) => {
-        const b = sec * 3 + i * Math.PI * 2 / o.subs.length;
+        const b = orbit * 3 + i * Math.PI * 2 / o.subs.length;
         d.setAttribute("cx", Math.cos(b) * (o.r + 8)); d.setAttribute("cy", Math.sin(b) * (o.r + 8) * .45);
       });
       return;
     }
-    if (o.pauseT !== undefined) { o.phase -= o.speed * (sec - o.pauseT); o.pauseT = undefined; o.back0 = [o.x, o.y]; o.blend = 1; }
+    if (o.pauseT !== undefined) { o.phase -= o.speed * (orbit - o.pauseT); o.pauseT = undefined; o.back0 = [o.x, o.y]; o.blend = 1; }
     if (o.held) { // held up in front of the raised hand
       x = -54; y = -40 + Math.sin(sec * 6) * 3; sc = 1 + Math.sin(sec * 8) * .08;
     } else {
-      const a = o.phase + sec * o.speed;
+      const a = o.phase + orbit * o.speed;
       const x0 = Math.cos(a) * o.rx, y0 = Math.sin(a) * o.ry;
       x = x0 * Math.cos(o.tilt) - y0 * Math.sin(o.tilt);
       y = x0 * Math.sin(o.tilt) + y0 * Math.cos(o.tilt) - 6;
@@ -1670,7 +1676,7 @@ function tick(t) {
     o.el.setAttribute("transform", `translate(${x},${y}) scale(${sc})`);
     o.el.setAttribute("opacity", o.sleepy ? (behind ? .25 : .4) : behind ? .6 : 1);
     o.subs.forEach((d, i) => {
-      const b = sec * 3 + i * Math.PI * 2 / o.subs.length;
+      const b = orbit * 3 + i * Math.PI * 2 / o.subs.length;
       d.setAttribute("cx", Math.cos(b) * (o.r + 8)); d.setAttribute("cy", Math.sin(b) * (o.r + 8) * .45);
     });
     // move the orb between layers only when it crosses; re-appending every frame detaches the node and the browser drops the click

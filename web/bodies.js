@@ -164,7 +164,7 @@
       <rect x="20" y="36" width="120" height="104" fill="url(#lines${id})"/>
       <rect class="scan" x="20" y="134" width="120" height="14" fill="url(#band${id})"/>
       <path d="M40,124 Q80,146 120,124" stroke="${rim}" stroke-width="6" fill="none" opacity=".35" filter="url(#soft${id})"/>
-      <g style="transform-origin:80px 100px;${state === "work" ? "animation:spin 5s linear infinite" : ""}">${glints}</g>
+      <g class="glints" style="transform-origin:80px 100px;${state === "work" ? "animation:spin 5s linear infinite" : ""}">${glints}</g>
     </g>
     ${crown}
     ${faceOf(state, id, mood, p)}
