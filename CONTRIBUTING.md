@@ -30,7 +30,7 @@ The tests use made-up logs in a temporary folder and never read yours. GitHub ru
 | `server.py` | Serves the pages, `/api/status` (open jobs), `/api/today` (today's summary), `/api/day` (a past day), `/api/days` (the hours of the last 30 days) and `/api/progress` (how far a wait is) |
 | `updater.py` | Checks for new releases and installs them |
 | `release-signers` | Public keys that may sign a release |
-| `web/tiny-pal.js` | Orbs, cards and moods |
+| `web/tiny-pal.js` | Lights, cards and moods |
 | `web/lang.js` | The page's language. Every line is written in Thai and English side by side: `tr("ไทย", "English")` in scripts, `data-en` or a twin `lang="en"` block in HTML |
 | `web/bodies.js` | The five characters |
 | `web/voice.js` | Sound, settings and the chat window |

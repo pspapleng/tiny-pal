@@ -27,8 +27,8 @@ window.fetch = (url, o) => { if (url !== "/pal") return Promise.reject(new Error
 <script src="../web/sounds.js"></script>
 <script>
 { // the real sounds are made too, so a mistake in them shows; only what was asked for is noted
-  const real = window.PalSounds;
-  window.PalSounds = Object.assign((ctx, out) => { const s = real(ctx, out); return { ...s, play: (name, o = {}) => { const r = s.play(name, o); played.push(`${name} ${o.mode || "full"}${r.voice ? " voice" : ""}`); return r; } }; }, real);
+  const real = window.PalSounds; window.heardLines = []; // the words behind each sound
+  window.PalSounds = Object.assign((ctx, out) => { const s = real(ctx, out); return { ...s, play: (name, o = {}) => { const r = s.play(name, o); heardLines.push(o.text || ""); played.push(`${name} ${o.mode || "full"}${r.voice ? " voice" : ""}`); return r; } }; }, real);
 }
 </script>
 <script src="../web/voice.js"></script>
@@ -52,6 +52,8 @@ const to = async mode => { for (let i = 0; i < 3 && kept() !== mode; i++) { btn.
   await to("alerts");
   await heard("alerts: a job is done", "done low", () => look(job("Shop", "done")));
   await heard("alerts: needs a reply", "ask low", () => look(job("Shop", "waiting")));
+  await heard("alerts: still needs a reply", "ask low", () => look(job("Shop", "waiting", { late: "40 min" })));
+  await heard("alerts: the same wait, told once", "", () => look(job("Shop", "waiting", { late: "41 min" })));
   await heard("alerts: stuck", "trouble low", () => look(job("Shop", "working", { stuck: "12 min" })));
   await heard("alerts: a tap, a stroke, a card", "", () => { txt.textContent = "Hello"; onCharacterTap(pal); onCharacterPet(pal, "That is nice"); tinyPalSound("card"); });
   await to("off");
@@ -60,6 +62,8 @@ const to = async mode => { for (let i = 0; i < 3 && kept() !== mode; i++) { btn.
   same("in the bubble", txt.textContent.startsWith("Shop"), true);
   await heard("the speaker, back to all: a sample", "done full", () => to("all"));
   await heard("all: a job is done", "done full voice", () => look(job("Shop", "done", { full: true })));
+  look(job("Cafe", "waiting")); await soon(300); look(job("Cafe", "waiting", { late: "40 min" })); await soon(300); onCharacterTap(pal);
+  same("a long wait, in words", heardLines.some(t => /^Cafe (ยังรอคุณตอบอยู่ รอมา 40 minแล้ว|still needs a reply, 40 min so far)$/.test(t)), true); await soon(300);
   await heard("all: a card on top", "card full", () => tinyPalSound("card"));
   await heard("all: pinned and done", "party full voice", () => { look(job("Shop", "working", { full: true })); look(job("Shop", "done", { full: true, pin: true })); });
   await heard("all: a tap", "tap full voice", () => { txt.textContent = "Two lights are on"; onCharacterTap(pal); });

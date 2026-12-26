@@ -51,7 +51,7 @@ const silent = async what => { await poll(); await wait(300); if (/ตอนท�
   await wait(100); skip += 7000; el.classList.remove("aside"); // past the greeting
   people = [job("a", "sleeping"), job("b", "sleeping")]; await silent("nothing yet");
   hidden = true; back("1", 2); await silent("page not in view");
-  hidden = false; await see("all done", ["ตอนที่คุณไม่อยู่ เสร็จ 2 งาน ไม่มีอะไรต้องห่วง", "While you were away: 2 jobs finished, none waiting"], "done", false);
+  hidden = false; await see("all done", ["ตอนที่คุณไม่อยู่ เสร็จ 2 งาน ไม่มีอะไรต้องห่วง", "While you were away: 2 jobs finished, nothing needs you"], "done", false);
   skip += 11000; await silent("once only"); if (el.dataset.state !== "sleep") bad.push(`did not go back to sleep: ${el.dataset.state}`);
 
   people = [job("a", "sleeping"), job("b", "waiting"), job("c", "working")]; back("2", 1, ["b"]);
@@ -66,7 +66,7 @@ const silent = async what => { await poll(); await wait(300); if (/ตอนท�
   await see("cut off, and b was answered since", ["ตอนที่คุณไม่อยู่ หยุดกลางทาง 1 งาน", "While you were away: 1 cut off"], "trouble", true); skip += 11000;
   people = [job("b", "working")]; back("5", 0, ["b"]); await silent("nothing left to tell");
   people = [job("a", "working")]; await poll(); back("6", 1);
-  await see("others still working", ["ตอนที่คุณไม่อยู่ เสร็จ 1 งาน ไม่มีอะไรต้องห่วง", "While you were away: 1 job finished, none waiting"], "work", false);
+  await see("others still working", ["ตอนที่คุณไม่อยู่ เสร็จ 1 งาน ไม่มีอะไรต้องห่วง", "While you were away: 1 job finished, nothing needs you"], "work", false);
 })().catch(e => bad.push(String(e.stack || e))).finally(() => { out.textContent = (bad.join("\n") || "WELCOME-OK") + "\nEND"; });
 }
 </script>

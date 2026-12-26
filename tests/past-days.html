@@ -132,12 +132,12 @@ window.serve = async (url, how) => {
   w.drawToday(day0(4 * 3600)); same("more by now", word(), W.more);
   await click($("barsBtn")); same("the bars, in place of Latest", `${shown("bars")} ${shown("latest")} ${$("barsBtn").getAttribute("aria-expanded")}`, "true false true");
   same("a bar for each day", bars().length, 11); like("usual for a whole day", t(".bars-sum"), /3\.5–8|3–7\.5|3\.5–7\.5|3–8/); like("the most", t(".bars-sum"), /10\.0/); like("over 8 hours", t(".bars-sum div:last-child"), /2/);
-  like("today so far", read(), TH ? /^มากกว่าปกติของเวลานี้ \(1\.5–4 ชม\.\)$/ : /^More than usual by now \(1\.5–4 h\)$/);
+  like("today so far", read(), TH ? /^มากกว่าปกติของเวลานี้ \(1\.5–4 ชม\.\)$/ : /^More than usual for this time \(1\.5–4 h\)$/);
   await click($("whyTime")); same("where the time went takes its place", `${shown("spent")} ${shown("bars")} ${$("barsBtn").getAttribute("aria-expanded")}`, "true false false"); await click($("barsBtn")); same("and back", `${shown("spent")} ${shown("bars")}`, "false true");
   const key = (k, el = doc.activeElement) => el.dispatchEvent(new w.KeyboardEvent("keydown", { key: k, bubbles: true }));
   bars().at(-1).focus(); key("ArrowLeft"); same("the arrows read a day", `${read()} ${doc.activeElement.dataset.day}`, `${W.more} ${dayId(1)}`); same("without leaving today", $("dayBack").hidden, true);
   w.drawToday(day0(4 * 3600 + 60)); same("drawn again: the focus stays", doc.activeElement.dataset.day, dayId(1)); key("Home"); same("the oldest", read(), W.less); key("End"); same("today", doc.activeElement.dataset.day, dayId(0));
-  await click(bars().at(-2)); same("a click opens the day", `${names()} ${$("dayBack").hidden}`, "notes false"); same("marked", bars().find(b => b.getAttribute("aria-pressed") === "true")?.dataset.day, dayId(1)); same("its own word", word(), W.less); like("against whole days", $("usual").textContent, TH ? /ปกติทำวันละ/ : /Other days/);
+  await click(bars().at(-2)); same("a click opens the day", `${names()} ${$("dayBack").hidden}`, "notes false"); same("marked", bars().find(b => b.getAttribute("aria-pressed") === "true")?.dataset.day, dayId(1)); same("its own word", word(), W.less); like("against whole days", $("usual").textContent, TH ? /ปกติทำวันละ/ : /^Less than usualUsually about .* a day$/);
   await click($("dayBack")); past = [1, 2, 3, 4, 5, 6, 7, 8, 0, null]; await w.loadDays();
   same("a day not read yet, and one without jobs", bars().slice(-3, -1).map(b => b.getAttribute("aria-label").includes(W.none) + "/" + b.getAttribute("aria-label").includes(W.unread)).join(), "true/false,false/true");
   same("not a lot", w.tinyPalDays.heavy(), false); past = [9, 2, 9, 2, 9, 9, 9]; await w.loadDays(); same("a lot", `${w.tinyPalDays.heavy()} ${w.tinyPalDays.long()}`, "true 5");

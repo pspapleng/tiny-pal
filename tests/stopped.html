@@ -24,15 +24,18 @@ const after = more => { wasWorking.clear(); doneAt.clear(); liveView(job()); con
 try {
   same("the page's language", document.documentElement.lang, asked);
   same("finished", after({}), "done done");
-  same("cut off", after({ failed: "rate_limit" }), `trouble trouble ${tr("หยุดกลางทาง ใช้ครบลิมิตแล้ว", "Cut off (usage limit)")}`);
+  same("cut off", after({ failed: "rate_limit" }), `trouble trouble ${tr("หยุดกลางทาง ใช้โควตาหมดแล้ว", "Cut off (usage limit)")}`);
   same("cut off by something new", after({ failed: "other" }), `trouble trouble ${tr("หยุดกลางทาง เจอ error", "Cut off (error)")}`);
-  same("a command that has not ended", after({ stuck: { tool: "Bash", sec: 725 } }).replace(/^\w+ \w+ /, ""), tr("รันคำสั่งมา 12 นาทีแล้ว", "Running for 12 min"));
-  same("a reply that takes long", stuckText({ tool: null, sec: 3 * 86400 }), tr("รอคุณตอบมา 3 วัน", "waiting for a reply for 3 days"));
+  same("a command that has not ended", after({ stuck: { tool: "Bash", sec: 725 } }).replace(/^\w+ \w+ /, ""), tr("รันคำสั่งมา 12 นาทีแล้ว", "Running a command for 12 min"));
+  // a long wait is a wait, not a stuck job: no word of being stuck, no worried face, and one thing to look at, not two
+  const waitsLong = liveView(job({ state: "waiting", age: 2400, stuck: { tool: null, sec: 2400 } })), w = waitsLong.sessions[0];
+  same("a reply that takes long", `${w.stuck} ${w.late} ${waitsLong.mood.key} ${waitsLong.state}`, `null ${tr("40 นาที", "40 min")} impatient wait`);
+  same("a permission that takes long", moodOf([{ st: "waiting", wf: "approval", name: "Shop", age: 2400 }]).why, tr("Shop รอคุณอนุญาตมา 40 นาที", "Shop has needed permission for 40 min"));
   same("stopped by a person", after({ interrupted: true }), "sleep sleeping");
   same("a tool with nothing to add", taskText("AskUserQuestion"), tr("ถามคำถาม", "Asking a question"));
   same("the same in a list", taskHTML("AskUserQuestion").replace(/<[^>]*>/g, ""), tr("ถามคำถาม", "Asking a question"));
   same("an unknown tool", taskText("some_tool"), tr("ใช้เครื่องมือ some_tool", "Using some_tool"));
-  same("an update that was skipped", updateWhy({ why: "branch", what: "try" }), tr("เครื่องนี้อยู่บน branch try ข้ามการอัปเดต", "Skipped: this copy is on branch try"));
+  same("an update that was skipped", updateWhy({ why: "branch", what: "try" }), tr("ยังไม่อัปเดต เพราะอยู่บน branch try สลับเป็น main ก่อน", "Not updated: this copy is on branch try. Switch to main first"));
   // tired at 8 hours, worn out at 10; late at night sleepy comes before tired, but not before worn out
   const Real = Date, mood = (hour, hours, jobs = []) => {
     window.Date = class extends Real { getHours() { return hour; } };

@@ -157,10 +157,10 @@ It shows the file Claude is reading, celebrates when a job is done, and talks wh
 
 Each light circling the character is one job. The character takes the color of the job that needs you most.
 
-| State | Orb | Character | What it means |
+| State | Light | Character | What it means |
 |---|---|---|---|
 | Working | Green | Blue | Claude is busy |
-| Waiting | Orange | Orange | Waiting for an answer or a permission click |
+| Waiting | Orange | Orange | Waiting for an answer or your permission |
 | Needs a look | Orange | Orange | A job was cut off by an error such as a usage limit, a tool has run for over 10 minutes, or two jobs edited the same file |
 | Just finished | Yellow | Yellow | The turn ended |
 | Resting | Purple | Purple | Open, with nothing to do |

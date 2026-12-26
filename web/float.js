@@ -8,7 +8,7 @@
   let pip = null, spot = null, opening = false, floated = false; // floated: it has been out since the page opened
 
   const paint = () => buttons.forEach(b => {
-    const tip = !b.disabled ? (pip ? tr(`เรียก ${palName()} กลับมาที่หน้านี้`, `Bring ${palName()} back to this page`) : tr(`ลอย ${palName()} ไว้บนสุดของจอ`, `Float ${palName()} on top of the screen`)) : b.dataset.tip;
+    const tip = !b.disabled ? (pip ? tr(`เรียก ${palName()} กลับมาที่หน้านี้`, `Bring ${palName()} back to this page`) : tr(`ให้ ${palName()} ลอยอยู่เหนือทุกแอป`, `Float ${palName()} above other apps`)) : b.dataset.tip;
     b.innerHTML = icon("float");
     b.dataset.tip = tip; b.setAttribute("aria-label", tip);
     b.classList.toggle("on", !!pip);

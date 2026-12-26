@@ -175,22 +175,22 @@ function moodOf(sessions, conflicts = []) {
     return m("worried", tr("กังวล", "Worried"), tr("กังวลนิดหน่อย", "A little worried."), [cut && tr(`มี ${cut} งานหยุดกลางทาง`, `${nOf(cut, "job")} cut off`), stuck && tr(`มี ${stuck} งานน่าจะติดอยู่`, `${nOf(stuck, "job")} stuck`),
       conflicts.length && tr("มีงานแก้ไฟล์เดียวกันอยู่", "Jobs editing the same file"), full && tr("มีงานความจำใกล้เต็ม", "A job is nearly out of context")].filter(Boolean).join(tr(" ", ". ")));
   if (long || waits.length >= 2)
-    return m("impatient", tr("ใจร้อน", "Impatient"), tr("ใจร้อนแล้ว", "Getting impatient."), long ? tr(`${long.name} รอคุณตอบมา ${long.age < 3600 ? `${Math.floor(long.age / 60)} นาที` : long.age < 172800 ? `${Math.floor(long.age / 3600)} ชั่วโมง` : `${Math.floor(long.age / 86400)} วัน`}`,
-      `${long.name} has needed a reply for ${long.age < 3600 ? `${Math.floor(long.age / 60)} min` : long.age < 172800 ? nOf(Math.floor(long.age / 3600), "hour") : nOf(Math.floor(long.age / 86400), "day")}`) : tr(`มี ${waits.length} งานรอคุณตอบ`, `${waits.length} jobs need a reply`));
+    return m("impatient", tr("ใจร้อน", "Impatient"), tr("ใจร้อนแล้ว", "Getting impatient."), long ? tr(`${long.name} ${sayOf(long)}มา ${long.age < 3600 ? `${Math.floor(long.age / 60)} นาที` : long.age < 172800 ? `${Math.floor(long.age / 3600)} ชั่วโมง` : `${Math.floor(long.age / 86400)} วัน`}`,
+      `${long.name} has needed ${long.wf === "approval" ? "permission" : "a reply"} for ${long.age < 3600 ? `${Math.floor(long.age / 60)} min` : long.age < 172800 ? nOf(Math.floor(long.age / 3600), "hour") : nOf(Math.floor(long.age / 86400), "day")}`) : tr(`มี ${waits.length} งานรอคุณตอบ`, `${waits.length} jobs need a reply`));
   const run = (T.since_rest || 0) / 3600, worked = tr(`AI ทำงานมา ${Math.floor(run)} ชั่วโมงแล้ว${sinceRest(T)}`, `AI has worked for ${Math.floor(run)} hours${sinceRest(T)}`);
   // before sleepy: that many hours are mostly reached late at night
   if (run >= SPENT_HOURS) return m("spent", tr("หมดแรง", "Worn out"), tr("หมดแรงแล้ว", "Worn out."), worked);
   // awake while a job waits: shut eyes would say there is nothing to do
-  if ((hour >= 23 || hour < 5) && h > 0 && !waits.length) return m("sleepy", tr("ง่วง", "Sleepy"), tr("ง่วงแล้ว", "Getting sleepy."), tr("ดึกแล้วยังมีงานอยู่", "It's late and there is still work"));
+  if ((hour >= 23 || hour < 5) && h > 0 && !waits.length) return m("sleepy", tr("ง่วง", "Sleepy"), tr("ง่วงแล้ว", "Getting sleepy."), tr("ดึกแล้ว", "It's late"));
   if (run >= TIRED_HOURS) return m("tired", tr("เหนื่อย", "Tired"), tr("เหนื่อยแล้ว", "Tired now."), worked);
-  if (T.done_hour >= 3) return m("proud", tr("ภูมิใจ", "Proud"), tr("ภูมิใจ", "Proud."), tr(`ชั่วโมงเดียวเสร็จไปตั้ง ${T.done_hour} รอบ`, `${T.done_hour} requests finished in the past hour`));
+  if (T.done_hour >= 3) return m("proud", tr("ภูมิใจ", "Proud"), tr("ภูมิใจ", "Proud."), tr(`ชั่วโมงเดียวเสร็จไปตั้ง ${T.done_hour} อย่าง`, `${T.done_hour} requests finished in the past hour`));
   if (working >= 3 || rate >= 30) return m("excited", tr("ตื่นเต้น", "Excited"), tr("ตื่นเต้น", "Excited."), working >= 3 ? tr(`ทำพร้อมกัน ${working} งาน`, `${working} jobs at once`) : tr(`นาทีเดียวทำไป ${rate} ขั้นตอน`, `${rate} steps a minute`));
   if (T.first && !T.carried) {  // carried on past midnight: not a fresh start
     const [fh, fm] = T.first.split(":").map(Number), since = hour * 60 + new Date().getMinutes() - (fh * 60 + fm);
     if (since >= 0 && since < 60) return m("fresh", tr("สดชื่น", "Fresh"), tr("สดชื่น", "Feeling fresh."), tr(`เพิ่งเริ่มงานแรกของวันเมื่อ ${T.first}`, `The day's first job started at ${T.first}`));
   }
   if (today && !newHere() && hour >= 8 && hour < 20 && (T.idle == null || T.idle >= 7200))
-    return m("lonely", tr("เหงา", "Lonely"), tr("เหงาจัง", "A bit lonely."), T.idle == null ? tr("วันนี้ยังไม่มีงานเลย", "No jobs yet today") : tr(`เงียบมา ${Math.floor(T.idle / 3600)} ชั่วโมงแล้ว`, `Nothing has moved for ${nOf(Math.floor(T.idle / 3600), "hour")}`));
+    return m("lonely", tr("เหงา", "Lonely"), tr("เหงาจัง", "A bit lonely."), T.idle == null ? tr("วันนี้ยังไม่มีงานเลย", "No jobs yet today") : tr(`เงียบมา ${Math.floor(T.idle / 3600)} ชั่วโมงแล้ว`, `No activity for ${nOf(Math.floor(T.idle / 3600), "hour")}`));
   return m("calm", tr("สบาย ๆ", "Calm"), tr("สบาย ๆ", "Calm."), h > 0 ? tr(`วันนี้ AI ทำงานไป ${hrs}`, `AI has worked ${hrs} today`) : tr("วันนี้ยังไม่มีงาน", "No jobs yet today"));
 }
 
@@ -439,12 +439,12 @@ const palDraw = (state, id, mood) => {
 // lines that follow the character's personality; these are the plain ones
 const PLAIN_VOICE = {
   ...tr({
-    hello: "สวัสดี", rest: "ไม่มีงานเหลือ พักก่อนนะ", restAfter: n => `${n} เสร็จไปแล้ว พักก่อนนะ`,
+    hello: "สวัสดี", rest: "ตอนนี้ว่างแล้ว พักก่อนนะ", restAfter: n => `${n} เสร็จไปแล้ว พักก่อนนะ`,
     done: n => `${n} เสร็จแล้ว!`, wait: (n, what) => `${n} ${what}อยู่`, waitSay: (n, what) => `${n} ${what}อยู่นะ`,
     days: { "12-25": ["เมอร์รี่คริสต์มาส", "ขอให้เป็นคริสต์มาสที่ดีนะ", "สุขสันต์วันคริสต์มาส"], "01-01": ["สวัสดีปีใหม่", "ขอให้เป็นปีใหม่ที่ดีนะ", "สุขสันต์วันปีใหม่"], "02-14": ["สุขสันต์วันวาเลน\u2060ไทน์", "ขอให้เป็นวันวาเลน\u2060ไทน์ที่ดีนะ", "วันนี้บอกรักใครหรือยัง"],
       "12-25 before": ["ใกล้คริสต์มาสแล้วนะ", "อีกไม่นานก็คริสต์มาสแล้ว"], "12-25 after": ["คริสต์มาสปีนี้เป็นไงบ้าง", "คริสต์มาสผ่านไปแล้ว แต่หิมะยังอยู่"], "01-01 before": ["วันสุดท้ายของปีแล้ว", "คืนนี้รอปีใหม่ด้วยกันนะ"], "01-01 after": ["เพิ่งปีใหม่เอง ค่อย ๆ เริ่มก็ได้", "ปีใหม่นี้เป็นไงบ้าง"], "02-14 before": ["พรุ่งนี้วันวาเลน\u2060ไทน์แล้ว", "ใกล้วาเลน\u2060ไทน์แล้วนะ"], "lunar before": ["พรุ่งนี้ตรุษจีนแล้ว", "ใกล้ตรุษจีนแล้วนะ"], lunar: ["สุขสันต์วันตรุษจีน", "ตรุษจีนปีนี้ ขอให้โชคดีทั้งปี", "ขอให้เป็นตรุษจีนที่ดีนะ"] }, pets: ["สบายจัง", "ขอบคุณนะ"],
   }, {
-    hello: "Hi!", rest: "No jobs left. Time for a rest", restAfter: n => `${n} is done. Time for a rest`,
+    hello: "Hi!", rest: "All quiet now. Time for a rest", restAfter: n => `${n} is done. Time for a rest`,
     done: n => `${n} is done!`, wait: (n, what) => `${n} ${what}`, waitSay: (n, what) => `${n} ${what}`,
     days: { "12-25": ["Merry Christmas!", "Have a lovely Christmas", "Enjoy your Christmas Day"], "01-01": ["Happy New Year!", "Have a great New Year", "All the best for the New Year"], "02-14": ["Happy Valentine's Day!", "Have a lovely Valentine's Day", "Told anyone you love them yet today?"],
       "12-25 before": ["It's almost Christmas", "Christmas is just around the corner"], "12-25 after": ["How was your Christmas?", "Christmas is over, but the snow is still here"], "01-01 before": ["It's the last day of the year", "Let's wait for the New Year together tonight"], "01-01 after": ["The New Year just started. Take it easy", "How is your New Year so far?"], "02-14 before": ["It's Valentine's Day tomorrow", "It's almost Valentine's Day"], "lunar before": ["Lunar New Year is tomorrow", "It's almost Lunar New Year"], lunar: ["Happy Lunar New Year!", "Good luck all through this Lunar New Year", "Have a lovely Lunar New Year"] }, pets: ["That feels nice", "Thank you"],
@@ -885,21 +885,21 @@ const leadHeld = () => !!live && (!!live.querySelector(".bubble:hover, .bubble b
 const longFor = sec => sec < 3600 ? `${Math.floor(sec / 60)} ${tr("นาที", "min")}` : sec < 48 * 3600 ? tr(`${(sec / 3600).toFixed(1)} ชม.`, `${(sec / 3600).toFixed(1)} h`)
   : tr(`${Math.floor(sec / 86400)} วัน`, nOf(Math.floor(sec / 86400), "day"));
 const FAILED = tr(
-  { rate_limit: "ใช้ครบลิมิตแล้ว", billing_error: "ติดเรื่องจ่ายเงิน", authentication_failed: "ต้องล็อกอินใหม่", server_error: "server ของ Claude มีปัญหา", other: "เจอ error" },
+  { rate_limit: "ใช้โควตาหมดแล้ว", billing_error: "ติดเรื่องจ่ายเงิน", authentication_failed: "ต้องล็อกอินใหม่", server_error: "server ของ Claude มีปัญหา", other: "เจอ error" },
   { rate_limit: "usage limit", billing_error: "billing problem", authentication_failed: "sign in again", server_error: "Claude server problem", other: "error" });
 const failedText = code => code ? FAILED[code] || FAILED.other : "";
-const stuckText = s => !s ? null : !s.tool ? tr(`รอคุณตอบมา ${longFor(s.sec)}`, `waiting for a reply for ${longFor(s.sec)}`)
-  : tr(`ใช้ ${s.tool} มา ${longFor(s.sec)} ยังไม่จบ (อาจยังทำอยู่ หรือรอคุณอนุญาต)`, `${s.tool} has not ended for ${longFor(s.sec)} (still running, or needs permission)`);
-const taskOf = p => p.in_background ? tr("รอคำสั่งที่รันค้างไว้", "Waiting for a background command") : p.task || "";
+// a tool that has not ended: "Running a command for 15 min"
+// brief: after a job's name in the bubble, where a small window has one line: "running for 15 min"
+const toolFor = (s, brief) => { const verb = !brief && VERB_ALONE[s.tool] || (VERB[s.tool] || tr("ใช้เครื่องมือ", "Using a tool")).replace(/:$/, ""); return tr(`${verb}มา ${longFor(s.sec)}แล้ว`, `${verb} for ${longFor(s.sec)}`); };
+const stuckText = s => s?.tool ? toolFor(s) + tr(" (อาจยังทำอยู่ หรือรอคุณอนุญาต)", " (it may still be going, or need permission)") : null;
+// a long wait for a person is not a stuck job: said again, and nothing more
+const lateText = s => s && !s.tool ? longFor(s.sec) : null;
+const taskOf = p => p.in_background ? tr("รอคำสั่งเบื้องหลัง", "Waiting for a background command") : p.task || "";
 
 // why a job is worth a look: an error cut it off, a tool that has not ended for long, or a file another open job edited too
 function troubleOf(p, conflicts) {
   if (p.failed) return tr(`หยุดกลางทาง ${failedText(p.failed)}`, `Cut off (${failedText(p.failed)})`);
-  if (p.stuck?.tool) { // said short, so a small window shows all of it; it may still be running
-    const verb = (VERB[p.stuck.tool] || tr("ใช้เครื่องมือ", "Using a tool")).replace(/:$/, "");
-    return tr(`${verb}มา ${longFor(p.stuck.sec)}แล้ว`, `${verb} for ${longFor(p.stuck.sec)}`);
-  }
-  if (p.stuck) return stuckText(p.stuck);
+  if (p.stuck?.tool) return toolFor(p.stuck); // said short, so a small window shows all of it; it may still be running
   const c = conflicts.find(c => c.keys.includes(p.key));
   if (!c) return "";
   const other = c.names[c.keys[0] === p.key ? 1 : 0], many = c.names.length - 1;
@@ -916,7 +916,7 @@ function liveView(people, conflicts = []) {
     else if (p.failed || p.interrupted) { wasWorking.delete(p.key); doneAt.delete(p.key); } // cut off by an error or stopped by a person: not finished
     else if (p.state === "sleeping" && wasWorking.has(p.key)) { wasWorking.delete(p.key); doneAt.set(p.key, now); }
   });
-  const list = people.map(p => ({ name: p.name, subs: p.subs || 0, age: p.age, key: p.key, model: p.model || "", task: taskOf(p), app: p.app || "", stuck: stuckText(p.stuck), failed: failedText(p.failed), wf: p.waiting_for || null,
+  const list = people.map(p => ({ name: p.name, subs: p.subs || 0, age: p.age, key: p.key, model: p.model || "", task: taskOf(p), app: p.app || "", stuck: stuckText(p.stuck), late: lateText(p.stuck), brief: !p.failed && p.stuck?.tool ? toolFor(p.stuck, true) : "", failed: failedText(p.failed), wf: p.waiting_for || null,
     ctx: p.context || 0, full: !!p.context_full, tok: p.tokens || 0, win: p.window || 0, at: p.compact_at || 0, atp: p.compact_pct || 0, // context used (%) and near the auto-compact point
     st: p.state === "sleeping" && now - (doneAt.get(p.key) || 0) < DONE_ORB_SEC * 1000 ? "done" : p.state,
     trouble: troubleOf(p, conflicts), pin: pins.has(p.key),
@@ -936,13 +936,13 @@ function liveView(people, conflicts = []) {
   const V = palVoice();
   const say = welcome ? welcome.say : !main ? restLine(V) : {
     wait: V.wait(main.name, inLine(sayOf(main))),
-    trouble: `${main.name}${tr(" ", ": ")}${inLine(main.trouble)}`,
+    trouble: `${main.name}${tr(" ", ": ")}${inLine(main.brief || main.trouble)}`,
     done: V.done(main.name),
     work: working > 1 ? tr(`ทำอยู่ ${working} งาน${subs ? ` มีตัวช่วยอีก ${subs} ตัว` : ""}`, `Working on ${working} jobs${subs ? ` with ${nOf(subs, "helper")}` : ""}`)
       : `${main.name}${subs ? tr(` เรียกตัวช่วยมา ${subs} ตัว`, ` called in ${nOf(subs, "helper")}`) : ""}`,
     sleep: oldDone ? V.restAfter(main.name) : restLine(V),
   }[state];
-  const sessions = list.map(({ name, st, subs, key, task, app, wf, stuck, failed, trouble, fresh, ctx, full, tok, win, at, atp, age, model, pin }) => ({ pin, name, st, subs, key, task, app, wf, stuck, failed, trouble, fresh, ctx, full, tok, win, at, atp, age, model }));
+  const sessions = list.map(({ name, st, subs, key, task, app, wf, stuck, late, failed, trouble, fresh, ctx, full, tok, win, at, atp, age, model, pin }) => ({ pin, name, st, subs, key, task, app, wf, stuck, late, failed, trouble, fresh, ctx, full, tok, win, at, atp, age, model }));
   return {
     state, sessions, leadKey: main ? main.key : "", waitKey: main && main.st === "waiting" ? main.key : "",
     mood: moodOf(sessions, conflicts),
@@ -1230,14 +1230,14 @@ async function askStatus() {
 }
 // ---- newer release on GitHub (server.py checks once an hour; config "update") ----
 // why an update was skipped or failed (updater.py _why)
-const BY_HAND = () => tr(" ดูวิธีอัปเดตเองใน README", ". See \"update by hand\" in the README");
+const BY_HAND = () => tr(" ดูวิธีอัปเดตด้วยคำสั่งใน README", ". See \"update by hand\" in the README");
 const UPDATE_WHY = {
-  "no-clone": () => tr("ติดตั้งแบบไม่ได้ใช้ git clone อัปเดตเองไม่ได้", "Not installed with git clone, so it can't update itself"),
+  "no-clone": () => tr("กดอัปเดตจากหน้านี้ไม่ได้ เพราะไม่ได้ติดตั้งด้วย git clone ติดตั้งใหม่ตาม README", "Not installed with git clone, so it can't update from here. Reinstall it as the README shows"),
   "no-git": () => tr("เรียก git ไม่ได้", "Can't run git") + BY_HAND(),
-  branch: w => tr(`เครื่องนี้อยู่บน branch ${w} ข้ามการอัปเดต`, `Skipped: this copy is on branch ${w}`),
-  edits: () => tr("มีไฟล์ที่แก้ค้างในเครื่อง ข้ามการอัปเดตเพื่อไม่ทับงาน", "Skipped, so files edited here are not overwritten"),
+  branch: w => tr(`ยังไม่อัปเดต เพราะอยู่บน branch ${w} สลับเป็น main ก่อน`, `Not updated: this copy is on branch ${w}. Switch to main first`),
+  edits: () => tr("ยังไม่อัปเดต เพราะมีไฟล์ที่แก้ไว้ในเครื่อง commit หรือยกเลิกการแก้ก่อน", "Not updated: some files here were edited. Commit or undo the edits first"),
   check: w => tr(`เช็กรุ่นใหม่ไม่ได้ (${w}) จะลองใหม่เองใน 1 ชั่วโมง`, `Can't check for a new version (${w}). It tries again in an hour`),
-  tag: () => tr("รุ่นไม่ถูกต้อง", "Not a valid version"),
+  tag: () => tr("ยังไม่อัปเดต เพราะเลขรุ่นใหม่ไม่ถูกต้อง", "Not updated: the new version's number isn't valid") + BY_HAND(),
   fetch: () => tr("ยังดาวน์โหลดไม่ได้", "Couldn't download it yet"),
   checkout: () => tr("เปลี่ยนรุ่นไม่ได้", "Can't switch to the new version") + BY_HAND(),
   restart: () => tr("ลงรุ่นใหม่แล้ว แต่เปิดใหม่เองไม่ได้ ปิดแล้วเปิด server อีกครั้ง", "The new version is in, but it couldn't restart by itself. Stop the server and start it again"),
@@ -1269,8 +1269,9 @@ function paintBar() { // the bar at the top: an old picture, an install under wa
     const keeps = failed && failed.why !== "restart" && u.current ? tr(` ${u.current} ยังใช้ได้ตามปกติ`, `. ${u.current} keeps working`) : "";
     html = failed ? `<span title="${esc(failed.what || "")}">${esc(updateWhy(failed) + keeps)}</span>${TRY_AGAIN.includes(failed.why) ? `<button type="button">${tr("ลองใหม่", "Try again")}</button>` : ""}`
       : `<span>${tr("มีรุ่นใหม่", "New version")} <b>${esc(u.latest)}</b>${u.current ? ` <small>${tr("ตอนนี้", "now")} ${esc(u.current)}</small>` : ""}</span>`
-        + (u.note ? `<small class="why" title="${esc(u.note.what || "")}">${esc(updateWhy(u.note))}</small>` : `<button type="button">${tr("อัปเดต", "Update")}</button>`)
-        + (u.url ? `<a href="${esc(u.url)}" target="_blank" rel="noopener">${tr("มีอะไรใหม่", "What's new")}</a>` : "");
+        + (u.note ? "" : `<button type="button">${tr("อัปเดต", "Update")}</button>`)
+        + (u.url ? `<a href="${esc(u.url)}" target="_blank" rel="noopener">${tr("มีอะไรใหม่", "What's new")}</a>` : "")
+        + (u.note ? `<small class="why" title="${esc(u.note.what || "")}">${esc(updateWhy(u.note))}</small>` : "");
   }
   if (!html) { updateBox?.remove(); updateBox = null; return; }
   if (!updateBox) {
@@ -1348,7 +1349,7 @@ async function goTo(key, note) {
       return;
     }
     if (!r.resume) { note(why); return; }
-    try { await navigator.clipboard.writeText(r.resume); note(`${why} ${tr("คัดลอกคำสั่ง resume ให้แทนแล้ว", "The resume command is copied instead")}`); }
+    try { await navigator.clipboard.writeText(r.resume); note(`${why} ${tr("คัดลอกคำสั่งเปิดงานต่อให้แล้ว วางใน Terminal แล้วกด Enter", "The command to continue it is copied. Paste it in Terminal and press Enter")}`); }
     catch { note(`${why} ${tr("ใช้คำสั่ง", "Run")} ${r.resume}`); }
   } catch { note(tr("ตอนนี้ยังเปิดให้ไม่ได้ ลองใหม่อีกครั้ง", "Can't open it right now. Please try again")); }
 }

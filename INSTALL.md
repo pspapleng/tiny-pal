@@ -21,7 +21,7 @@ tiny-pal is a small web page that runs on this machine and shows what every Clau
    - Otherwise download only what the app needs (about 1 MB; the README's pictures and the tests stay on GitHub): run `git clone --filter=blob:none --sparse https://github.com/pengpal/tiny-pal.git <folder>`, then `git -C <folder> sparse-checkout add web launchd`. If git is too old for either command, delete the folder that clone just made, if any, and run `git clone https://github.com/pengpal/tiny-pal.git <folder>`.
    - Then check out the latest release, not `main`: find the newest tag with `git -C <folder> tag --sort=-v:refname --list 'v*' | head -1` and run `git -C <folder> checkout <tag>`. If there are no tags yet, stay on `main`.
 
-4. **Check the data folders.** Confirm `~/.claude/projects/` and `~/.claude/sessions/` exist. If `sessions/` is missing, warn the person that their Claude Code version or app may not write it, and orbs may not appear.
+4. **Check the data folders.** Confirm `~/.claude/projects/` and `~/.claude/sessions/` exist. If `sessions/` is missing, warn the person that their Claude Code version or app may not write it, and lights may not appear.
 
 5. **Start the server in the background**, so it keeps running after this chat ends.
    - macOS: ask the person whether tiny-pal should start by itself at login. If yes, run `sh <folder>/launchd/install.sh` (it registers a launchd agent, starts it, and restarts it if it stops; the log is `~/Library/Logs/tiny-pal.log`). If the folder is under Documents, Desktop or Downloads, tell the person first that macOS will ask once whether python3 may open that folder and they must click Allow; until they do, the server hangs. If no, or if it prints that it can't read the folder, use the Linux line.

@@ -281,9 +281,9 @@
   // days: what it says on a special day, one line after another, by month and day, and in the days before and after it (seasonNow in tiny-pal.js). A new day goes here and in PLAIN_VOICE, in both languages
   const CHARACTERS = [
     { id: "nebula", name: "เนบบี้", kind: "หมอกเนบิวลา", trait: "ขี้อ้อน ชอบกอดดาว งานเสร็จทีไรต้องชวนไปดูด้วยกัน",
-      says: ["เสร็จแล้วน้า ไปดูกัน", "มีงานรอคุณอยู่ ไปดูหน่อยน้า", "งานหมดแล้ว มาดูดาวกันน้า"],
+      says: ["เสร็จแล้วน้า ไปดูกัน", "มีงานรอคุณอยู่ ไปดูหน่อยน้า", "ตอนนี้ว่างแล้ว มาดูดาวกันน้า"],
       voice: { meet: "สวัสดี เราคือ P.A.L. ชื่อเนบบี้ เรียกชื่ออื่นก็ได้น้า เดี๋ยวเราช่วยดูงานให้เอง", hello: "สวัสดีน้า",
-        rest: "งานหมดแล้ว มาดูดาวกันน้า", restAfter: n => `${n} เสร็จแล้ว พักกันเถอะน้า`,
+        rest: "ตอนนี้ว่างแล้ว มาดูดาวกันน้า", restAfter: n => `${n} เสร็จแล้ว พักกันเถอะน้า`,
         done: n => `${n} เสร็จแล้วน้า ไปดูกัน`, wait: (n, w) => `${n} ${w}อยู่น้า`, waitSay: (n, w) => `${n} ${w}อยู่ ไปดูหน่อยน้า`,
         days: {
           "12-25": ["เมอร์รี่คริสต์มาสน้า วันนี้ขอกอดหน่อย", "คริสต์มาสปีนี้ได้อยู่ด้วยกัน ดีใจจัง", "คริสต์มาสนี้เราเก็บดาวมาฝากดวงนึงน้า"],
@@ -299,9 +299,9 @@
         }, pets: ["อุ่นเหมือนอยู่ใกล้ดาวเลย", "ขออีกได้ไหมน้า"] },
       draw: (s, i, m) => nebula(s, i, m, s === "sleep" ? "" : faceOf(s, i, m, { poses: { done: "share", wait: "plead" } })) },
     { id: "ufo", name: "บลิป", kind: "ยูเอฟโอ", trait: "ขี้สงสัย เห็นอะไรก็อยากส่องไฟดู ตอนพักยังแอบลืมตาข้างหนึ่ง",
-      says: ["เสร็จแล้ว! ขอดูหน่อย", "มีงานรอคุณอยู่ ไปดูกันไหม", "งานหมดแล้ว ไปบินเล่นกันไหม"],
+      says: ["เสร็จแล้ว! ขอดูหน่อย", "มีงานรอคุณอยู่ ไปดูกันไหม", "ตอนนี้ว่างแล้ว ไปบินเล่นกันไหม"],
       voice: { meet: "หวัดดี! เราคือ P.A.L. ชื่อบลิป เรียกชื่ออื่นก็ได้นะ เดี๋ยวเราช่วยส่องงานให้เอง", hello: "หวัดดี!",
-        rest: "งานหมดแล้ว ไปบินเล่นกันไหม", restAfter: n => `${n} เสร็จแล้ว มีอะไรให้ดูอีกไหม`,
+        rest: "ตอนนี้ว่างแล้ว ไปบินเล่นกันไหม", restAfter: n => `${n} เสร็จแล้ว มีอะไรให้ดูอีกไหม`,
         done: n => `${n} เสร็จแล้ว! ขอดูหน่อย`, wait: (n, w) => `${n} ${w}อยู่ ไปดูกันไหม`, waitSay: (n, w) => `${n} ${w}อยู่ อยากรู้จังว่าเรื่องอะไร`,
         days: {
           "12-25": ["เมอร์รี่คริสต์มาส! ได้ของขวัญอะไรบ้าง", "เห็นซาน\u2060ต้าไหม เราหาไม่เจอเลย", "มองจากข้างบน ไฟคริสต์มาสสวยมากเลย!"],
@@ -317,9 +317,9 @@
         }, pets: ["เอ๊ะ! มีอะไรมาโดนยานเรา", "ตรงนั้นจั๊กจี้นะ!"] },
       draw: ufo },
     { id: "moon", name: "มุนมุน", kind: "ดวงจันทร์", trait: "ง่วงทั้งวัน พูดช้า ชอบบอกให้ค่อย ๆ ทำ",
-      says: ["เสร็จแล้วนะ... เหนื่อยไหม", "มีงานรอคุณอยู่ ค่อย ๆ ไปก็ได้นะ", "งานหมดแล้ว... มานอนเล่นกันนะ"],
+      says: ["เสร็จแล้วนะ... เหนื่อยไหม", "มีงานรอคุณอยู่ ค่อย ๆ ไปก็ได้นะ", "ตอนนี้ว่างแล้ว... มานอนเล่นกันนะ"],
       voice: { meet: "สวัสดี... เราคือ P.A.L. ชื่อมุนมุน เรียกชื่ออื่นก็ได้นะ ถึงจะง่วงบ่อย แต่เราอยู่ตรงนี้ตลอดเลย", hello: "สวัสดีนะ... เพิ่งตื่นเลย",
-        rest: "งานหมดแล้ว... มานอนเล่นกันนะ", restAfter: n => `${n} เสร็จแล้ว... พักสายตาหน่อยนะ`,
+        rest: "ตอนนี้ว่างแล้ว... มานอนเล่นกันนะ", restAfter: n => `${n} เสร็จแล้ว... พักสายตาหน่อยนะ`,
         done: n => `${n} เสร็จแล้วนะ... เหนื่อยไหม`, wait: (n, w) => `${n} ${w}อยู่นะ`, waitSay: (n, w) => `${n} ${w}อยู่ ค่อย ๆ ไปก็ได้นะ`,
         days: {
           "12-25": ["เมอร์รี่คริสต์มาส... ขอให้วันนี้เป็นวันที่ดีนะ", "คืนคริสต์มาสนี้... เราเปิดไฟบนฟ้าไว้ให้นะ", "คริสต์มาสปีนี้... อยู่เงียบ ๆ ด้วยกันก็ดีนะ"],
@@ -335,9 +335,9 @@
         }, pets: ["อืม... สบายจังเลย", "มือนุ่มจัง... จะหลับแล้วนะ"] },
       draw: moon },
     { id: "star", name: "โนวา", kind: "ดาวน้อย", trait: "กองเชียร์ประจำเครื่อง งานเล็กแค่ไหนเสร็จก็กระโดดฉลอง",
-      says: ["เย้! เสร็จแล้ว", "มีงานรอคุณอยู่ ไปลุยกันต่อ!", "งานหมดแล้ว วันนี้เก่งมาก!"],
+      says: ["เย้! เสร็จแล้ว", "มีงานรอคุณอยู่ ไปลุยกันต่อ!", "ตอนนี้ว่างแล้ว วันนี้เก่งมาก!"],
       voice: { meet: "สวัสดี! เราคือ P.A.L. ชื่อโนวา เรียกชื่ออื่นก็ได้นะ เดี๋ยวเราดูงานให้ แล้วก็เชียร์ด้วย!", hello: "สวัสดี! วันนี้ก็สู้ ๆ นะ",
-        rest: "งานหมดแล้ว วันนี้เก่งมาก!", restNew: "วันนี้ยังไม่มีงานเลย พร้อมเมื่อไรก็ลุยกัน!", restAfter: n => `${n} เสร็จแล้ว ไปพักให้เต็มที่เลย!`,
+        rest: "ตอนนี้ว่างแล้ว วันนี้เก่งมาก!", restNew: "วันนี้ยังไม่มีงานเลย พร้อมเมื่อไรก็ลุยกัน!", restAfter: n => `${n} เสร็จแล้ว ไปพักให้เต็มที่เลย!`,
         done: n => `เย้! ${n} เสร็จแล้ว`, wait: (n, w) => `${n} ${w}อยู่ สู้ ๆ`, waitSay: (n, w) => `${n} ${w}อยู่ ไปลุยกันต่อ!`,
         days: {
           "12-25": ["เมอร์รี่คริสต์มาส! วันนี้สนุกให้เต็มที่เลย!", "ดาวบนยอดต้นคริสต์มาส ขอเป็นเราเอง!", "ของขวัญคริสต์มาสจากเรา เอาดาวไปเลยหนึ่งดวง!"],
@@ -353,9 +353,9 @@
         }, pets: ["เย้! สว่างขึ้นอีกแล้ว!", "ฮ่า ๆ จั๊กจี้! เอาอีก!"] },
       draw: star },
     { id: "rock", name: "เปบเบิ้ล", kind: "อุกกาบาต", trait: "ขี้อาย พูดน้อย แต่นั่งเฝ้างานให้จนจบ",
-      says: ["เสร็จแล้วนะ", "เอ่อ... มีงานรอคุณอยู่", "งานหมดแล้ว พักได้เลย เราเฝ้าให้"],
+      says: ["เสร็จแล้วนะ", "เอ่อ... มีงานรอคุณอยู่", "ตอนนี้ว่างแล้ว พักได้เลย เราเฝ้าให้"],
       voice: { meet: "เอ่อ... สวัสดี เราคือ P.A.L. ชื่อเปบเบิ้ล เรียกชื่ออื่นก็ได้นะ เราเฝ้างานให้เอง", hello: "เอ่อ... สวัสดี",
-        rest: "งานหมดแล้ว พักได้เลย เราเฝ้าให้", restAfter: n => `${n} เสร็จแล้ว พักเถอะ เราเฝ้าต่อเอง`,
+        rest: "ตอนนี้ว่างแล้ว พักได้เลย เราเฝ้าให้", restAfter: n => `${n} เสร็จแล้ว พักเถอะ เราเฝ้าต่อเอง`,
         done: n => `${n} เสร็จแล้วนะ`, wait: (n, w) => `เอ่อ... ${n} ${w}อยู่`, waitSay: (n, w) => `เอ่อ... ${n} ${w}อยู่ ไปดูให้หน่อยได้ไหม`,
         days: {
           "12-25": ["เมอร์รี่คริสต์มาสนะ วันนี้เราเฝ้างานให้เอง", "เอ่อ... มีของขวัญคริสต์มาสให้ แต่ยังไม่กล้าให้เลย", "คริสต์มาสปีนี้ไม่เหงาเลย ดีใจนะ"],
@@ -364,7 +364,7 @@
           "12-25 before": ["เอ่อ... ใกล้คริสต์มาสแล้วนะ", "เราเตรียมของขวัญคริสต์มาสอยู่ อย่าเพิ่งดูนะ"],
           "12-25 after": ["คริสต์มาสผ่านไปแล้ว หิมะยังอยู่เป็นเพื่อนเรานะ", "เอ่อ... คริสต์มาสปีนี้ดีมากเลย ขอบคุณนะ"],
           "01-01 before": ["วันสุดท้ายของปีแล้ว ขอบคุณที่อยู่กับเรานะ", "เอ่อ... คืนนี้รอปีใหม่ด้วยกันได้ไหม"],
-          "01-01 after": ["ปีใหม่แล้ว เราก็ยังเฝ้างานให้เหมือนเดิมนะ", "เอ่อ... เรายังเขียนเลขปีใหม่ผิดอยู่เลย"],
+          "01-01 after": ["ปีใหม่แล้ว เราก็ยังเฝ้างานให้เหมือนเดิมนะ", "เอ่อ... ปีใหม่แล้ว เรายังเผลอเขียนปีเก่าอยู่เลย"],
           "02-14 before": ["เอ่อ... ใกล้วาเลน\u2060ไทน์แล้วนะ", "เรากำลังทำหัวใจวาเลน\u2060ไทน์อยู่ ยังไม่เสร็จเลย"],
           lunar: ["เอ่อ... สุขสันต์วันตรุษจีนนะ", "ตรุษจีนปีนี้ ขอให้คุณโชคดีทั้งปีเลยนะ", "ไปกินข้าววันตรุษจีนเถอะ เราเฝ้างานให้"],
           "lunar before": ["เอ่อ... พรุ่งนี้ตรุษจีนแล้วนะ", "เราเตรียมอั่ง\u2060เปาตรุษจีนไว้ให้ ยังไม่ให้ดูนะ"],
@@ -374,10 +374,10 @@
 
   // the same characters in English: written for each personality, not translated word for word
   const IN_ENGLISH = {
-    nebula: { name: "Nebby", kind: "nebula", trait: "Clingy and sweet. Loves to hug stars, and wants you to come and look every time a job is done",
-      says: ["It's done! Let's go look together", "A job needs you. Can you check on it, please?", "No jobs left. Let's watch the stars"],
+    nebula: { name: "Nebby", kind: "nebula", trait: "Cuddly and sweet. Loves to hug stars, and wants you to come and look every time a job is done",
+      says: ["It's done! Let's go look together", "A job needs you. Can you check on it, please?", "All quiet now. Let's watch the stars"],
       voice: { meet: "Hi! I'm P.A.L., and my name is Nebby. You can call me something else. I'll help watch your jobs", hello: "Hiii!",
-        rest: "No jobs left. Let's watch the stars", restAfter: n => `${n} is done. Let's rest together`,
+        rest: "All quiet now. Let's watch the stars", restAfter: n => `${n} is done. Let's rest together`,
         done: n => `${n} is done! Let's go look together`, wait: (n, w) => `${n} ${w}`, waitSay: (n, w) => `${n} ${w}. Can you check on it, please?`,
         days: {
           "12-25": ["Merry Christmas! Can I have a hug today?", "We get to spend Christmas together. I'm so happy", "I brought you a star for Christmas"],
@@ -392,9 +392,9 @@
           "lunar before": ["Lunar New Year is tomorrow! Do you have something red to wear?", "It's almost Lunar New Year. Do you like the lanterns?"],
         }, pets: ["Warm, like being near a star", "One more time, please?"] } },
     ufo: { name: "Blip", kind: "UFO", trait: "Curious. Wants to shine a light on everything, and peeks with one eye even while resting",
-      says: ["Done! Let me see", "A job needs you. Want to go see?", "No jobs left. Want to go for a flight?"],
+      says: ["Done! Let me see", "A job needs you. Want to go see?", "All quiet now. Want to go for a flight?"],
       voice: { meet: "Hey! I'm P.A.L., and my name is Blip. You can call me something else. I'll help keep an eye on your jobs", hello: "Hey!",
-        rest: "No jobs left. Want to go for a flight?", restAfter: n => `${n} is done. Anything else to see?`,
+        rest: "All quiet now. Want to go for a flight?", restAfter: n => `${n} is done. Anything else to see?`,
         done: n => `${n} is done! Let me see`, wait: (n, w) => `${n} ${w}. Want to go see?`, waitSay: (n, w) => `${n} ${w}. I wonder what it's about`,
         days: {
           "12-25": ["Merry Christmas! What presents did you get?", "Have you seen Santa? I can't find him", "The Christmas lights look so pretty from up here!"],
@@ -402,16 +402,16 @@
           "02-14": ["Happy Valentine's Day! Whose heart is this?", "There are flowers all over Earth today. What are they for?", "Do you have a crush on someone? Tell me!"],
           "12-25 before": ["It's almost Christmas! What do you want this year?", "Where is this snow coming from? Is it almost Christmas?"],
           "12-25 after": ["How was Christmas? Tell me about it!", "Christmas is over. Did Santa get home yet?"],
-          "01-01 before": ["Last day of the year! Where will you watch the fireworks?", "It's the New Year tomorrow! Are you excited?"],
+          "01-01 before": ["Last day of the year! Where will you watch the fireworks?", "It's New Year's Eve! Are you excited?"],
           "01-01 after": ["How was your New Year? Did you go anywhere?", "Look, there are still some New Year fireworks left!"],
           "02-14 before": ["It's almost Valentine's Day! Are you giving someone a present?", "Whose heart balloons are these? Is it Valentine's Day soon?"],
           lunar: ["Happy Lunar New Year! Did you get a red envelope?", "It's Lunar New Year! Can I peek inside the envelope?", "Have you seen a lion dance this Lunar New Year? I want to look up close!"],
           "lunar before": ["Lunar New Year is tomorrow! What are you having for dinner?", "Whose lanterns are these? Is it almost Lunar New Year?"],
         }, pets: ["Huh? Something touched my ship", "Hey, that tickles!"] } },
     moon: { name: "Moonmoon", kind: "moon", trait: "Sleepy all day. Talks slowly, and likes to tell you to take your time",
-      says: ["It's done... are you tired?", "A job needs you. Take your time", "No jobs left... come lie down for a bit"],
+      says: ["It's done... are you tired?", "A job needs you. Take your time", "All quiet now... come lie down for a bit"],
       voice: { meet: "Hi... I'm P.A.L., and my name is Moonmoon. You can call me something else. I get sleepy a lot, but I'm always right here", hello: "Hi... I just woke up.",
-        rest: "No jobs left... come lie down for a bit", restAfter: n => `${n} is done... rest your eyes a little`,
+        rest: "All quiet now... come lie down for a bit", restAfter: n => `${n} is done... rest your eyes a little`,
         done: n => `${n} is done... are you tired?`, wait: (n, w) => `${n} ${w}`, waitSay: (n, w) => `${n} ${w}. Take your time`,
         days: {
           "12-25": ["Merry Christmas... I hope today is a good day for you", "It's Christmas night... I'll leave the light on in the sky", "This Christmas... it's nice just being quiet together"],
@@ -426,9 +426,9 @@
           "lunar before": ["Lunar New Year is tomorrow... go to bed early tonight", "It's almost Lunar New Year... look, little lanterns"],
         }, pets: ["Mmm... so comfy", "Your hands are so soft... I'm falling asleep"] } },
     star: { name: "Nova", kind: "little star", trait: "Your own cheer squad. Jumps for joy when a job is done, however small",
-      says: ["Yay! It's done!", "A job needs you. Let's keep going!", "No jobs left. You did great today!"],
+      says: ["Yay! It's done!", "A job needs you. Let's keep going!", "All quiet now. You did great today!"],
       voice: { meet: "Hi! I'm P.A.L., and my name is Nova! You can call me something else. I'll watch your jobs and cheer you on!", hello: "Hi! You've got this today!",
-        rest: "No jobs left. You did great today!", restNew: "No jobs yet today. Let's go whenever you're ready!", restAfter: n => `${n} is done. Go get some good rest!`,
+        rest: "All quiet now. You did great today!", restNew: "No jobs yet today. Let's go whenever you're ready!", restAfter: n => `${n} is done. Go get some good rest!`,
         done: n => `Yay! ${n} is done!`, wait: (n, w) => `${n} ${w}. You've got this!`, waitSay: (n, w) => `${n} ${w}. Let's keep going!`,
         days: {
           "12-25": ["Merry Christmas! Have all the fun today!", "The star on top of the Christmas tree? That should be me!", "My Christmas present for you: one whole star!"],
@@ -443,9 +443,9 @@
           "lunar before": ["Lunar New Year is tomorrow! Get ready to be lucky!", "It's almost Lunar New Year! This will be a lucky one!"],
         }, pets: ["Yay! I'm glowing even brighter!", "Haha, that tickles! Again!"] } },
     rock: { name: "Pebble", kind: "space rock", trait: "Shy and quiet, but sits and guards your jobs to the end",
-      says: ["It's done", "Um... a job needs you", "No jobs left. Go rest, I'll keep watch"],
+      says: ["It's done", "Um... a job needs you", "All quiet now. Go rest, I'll keep watch"],
       voice: { meet: "Um... hi. I'm P.A.L., and my name is Pebble. You can call me something else. I'll keep watch over your jobs", hello: "Um... hi.",
-        rest: "No jobs left. Go rest, I'll keep watch", restAfter: n => `${n} is done. Go rest, I'll keep watching`,
+        rest: "All quiet now. Go rest, I'll keep watch", restAfter: n => `${n} is done. Go rest, I'll keep watching`,
         done: n => `${n} is done`, wait: (n, w) => `Um... ${n} ${w}`, waitSay: (n, w) => `Um... ${n} ${w}. Could you take a look?`,
         days: {
           "12-25": ["Merry Christmas. I'll watch the jobs today", "Um... I got you a Christmas present, but I'm too shy to give it to you", "I'm not lonely this Christmas. I'm glad"],
@@ -458,7 +458,7 @@
           "02-14 before": ["Um... it's almost Valentine's Day", "I'm making a Valentine's heart. It isn't done yet"],
           lunar: ["Um... happy Lunar New Year", "I hope you're lucky all year this Lunar New Year", "Go have your Lunar New Year dinner. I'll watch the jobs"],
           "lunar before": ["Um... Lunar New Year is tomorrow", "I have a red envelope for you for Lunar New Year. Don't look yet"],
-        }, pets: ["Um... you don't have to stop", "I'm a bit hard to pet. Sorry"] } },
+        }, pets: ["Um... you don't have to stop", "I'm kind of rocky. Sorry"] } },
   };
   if (EN) CHARACTERS.forEach(c => { const e = IN_ENGLISH[c.id]; Object.assign(c, e, { voice: { ...c.voice, ...e.voice } }); });
 

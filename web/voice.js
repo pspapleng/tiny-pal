@@ -161,11 +161,12 @@
       else if (s.st === "done" && s.fresh && was?.st !== "done") { events.push([palVoice().done(s.name), "done", 1, s.pin ? "party" : true]); if (s.pin) window.tinyPalParty(); newsAt = Date.now(); }
       if (s.full && was && !was.full) { events.push([tr(`${s.name} ความจำใกล้เต็มแล้ว (${s.atp}%) พิมพ์ /compact ช่วยได้นะ`, `${s.name} is nearly out of context, ${s.atp}% used. You can run /compact`), "wait", 0, true, true]); popup("full", tr(`ความจำใกล้เต็ม ${s.atp}%`, `Nearly out of context, ${s.atp}%`), s); }
       if (s.failed && !was?.failed) { events.push([`${s.name}${tr(" ", ": ")}${inLine(s.trouble)}`, "stuck", 0]); popup("failed", s.trouble, s); }
-      if (s.stuck && !was?.stuck) { events.push([tr(`${s.name} น่าจะติดอยู่ ${s.stuck}`, `${s.name} may be stuck: ${s.stuck}`), "stuck", 0]); popup("stuck", tr(`น่าจะติดอยู่ ${s.stuck}`, `May be stuck: ${s.stuck}`), s); }
+      if (s.stuck && !was?.stuck) { events.push([tr(`${s.name} น่าจะติดอยู่ ${s.stuck}`, `${s.name} may be stuck: ${inLine(s.stuck)}`), "stuck", 0]); popup("stuck", tr(`น่าจะติดอยู่ ${s.stuck}`, `May be stuck: ${inLine(s.stuck)}`), s); }
+      if (s.late && !was?.late) { events.push([tr(`${s.name} ยัง${sayOf(s)}อยู่ รอมา ${s.late}แล้ว`, `${s.name} still ${inLine(sayOf(s))}, ${s.late} so far`), "wait", 0]); popup("late", tr(`ยัง${sayOf(s)}อยู่ รอมา ${s.late}แล้ว`, `Still ${inLine(sayOf(s))}, ${s.late} so far`), s); }
     }
     for (const c of v.closed || []) if (prev.has(c.key) && !now.has(c.key)) events.push([tr(`ปิดงาน ${c.name} แล้ว`, `${c.name} is closed`), "done", 1, true, true]);
     for (const c of v.conflicts || []) if (!prevClash.has(c.path)) {
-      events.push([tr(`${clashWho(c)} แก้ ${c.file} อยู่ทั้งคู่ ระวังเขียนทับกันนะ`, `${clashWho(c)} are both editing ${c.file}`.replace(/^(\d+ jobs) are both/, "$1 are")), "stuck", 0]);
+      events.push([tr(`${clashWho(c)} แก้ ${c.file} พร้อมกันอยู่ ระวังเขียนทับกันนะ`, `${clashWho(c)} are editing ${c.file} at the same time. They could overwrite each other`), "stuck", 0]);
       const s = now.get(c.keys[0]);
       if (s) popup("clash", tr(`มีอีกงานแก้ ${c.file} อยู่เหมือนกัน`, `Editing ${c.file} at the same time as another job`), s);
     }
@@ -219,7 +220,7 @@
     const ask = waits.every(s => s.wf !== "approval"), n = waits.length, calm = !n && !cut && !v.sessions.some(s => s.st === "waiting");
     const whole = t => t && t.replaceAll(" ", "\u00a0"); // a line break never parts a number from its word
     const text = tr(["ตอนที่คุณไม่อยู่", a.done && `เสร็จ ${a.done} งาน`, n && `${ask ? "รอคุณตอบ" : "รอคุณ"} ${n} งาน`, cut && `หยุดกลางทาง ${cut} งาน`, calm && "ไม่มีอะไรต้องห่วง"].filter(Boolean).map(whole).join(" "),
-      `While you were away: ${[a.done && `${nOf(a.done, "job")} finished`, n && `${n} need${n > 1 ? "" : "s"} ${ask ? "a reply" : "you"}`, cut && `${cut} cut off`, calm && "none waiting"].filter(Boolean).map(whole).join(", ")}`);
+      `While you were away: ${[a.done && `${nOf(a.done, "job")} finished`, n && `${n} need${n > 1 ? "" : "s"} ${ask ? "a reply" : "you"}`, cut && `${cut} cut off`, calm && "nothing needs you"].filter(Boolean).map(whole).join(", ")}`);
     welcomeBack.id = a.id;
     try { localStorage.setItem(KEY + ".away", a.id); } catch {}
     sayInPlace(text, n ? "wait" : cut ? "stuck" : "done");
@@ -314,7 +315,7 @@
     const run = today.rest_start; // when this run of work began: midnight does not make it a new one
     try { if (localStorage.getItem(KEY + ".rest") === run) return false; localStorage.setItem(KEY + ".rest", run); } catch {}
     speak(live, tr(`AI ทำงานมา ${Math.floor(h)} ชั่วโมงแล้ว วันนี้พอแค่นี้ก่อนไหม ไปพักให้เต็มที่ แล้วค่อยกลับมาลุยต่อนะ`,
-      `AI has worked for ${Math.floor(h)} hours. Shall we call it a day? Get some sleep or do something else, and come back to it later`), "sleep", { must: true });
+      `AI has worked for ${Math.floor(h)} hours. Shall we call it a day? Get some good rest, and pick it up again later`), "sleep", { must: true });
     markSit(); // one reminder at a time
     return true;
   }
@@ -566,7 +567,7 @@
     const showChat = on => {
       chat.hidden = !on;
       place();
-      const tip = on ? tr("ปิดหน้าต่างคุย", "Close the chat") : `${tr("คุยกับ", "Chat with")} ${palName()}`;
+      const tip = on ? tr("ปิดแชท", "Close the chat") : `${tr("คุยกับ", "Chat with")} ${palName()}`;
       fab.innerHTML = icon(on ? "close" : "chat");
       fab.classList.toggle("on", on);
       fab.setAttribute("aria-expanded", String(on)); fab.setAttribute("aria-label", tip); fab.dataset.tip = tip;
@@ -614,7 +615,7 @@
     wrap.innerHTML = `<button type="button" class="voice-btn ic-btn"></button><button type="button" class="voice-more ic-btn" aria-expanded="false" aria-label="${tr("ตั้งค่า", "Settings")}" data-tip="${tr("ตั้งค่า", "Settings")}">${icon("settings")}</button>
       <div class="voice-panel" hidden>
         <div class="set" role="group" aria-label="${tr("ตัวละคร", "Character")}"><h3>${tr("ตัวละคร", "Character")}</h3>
-          <div class="pal-pick"><span class="pal-face"></span><span class="pal-who"></span><button type="button" class="pal-again">${tr("สุ่มตัวใหม่", "Pick another")}</button></div>
+          <div class="pal-pick"><span class="pal-face"></span><span class="pal-who"></span><button type="button" class="pal-again">${tr("สุ่มตัวใหม่", "Surprise me")}</button></div>
           <label><span>${tr("ชื่อ", "Name")}</span><input type="text" data-k="name" maxlength="16" placeholder="${tr("เช่น โมจิ", "Such as Mochi")}" aria-label="${tr("ตั้งชื่อตัวละคร", "Name the character")}"></label>
         </div>
         <div class="set" role="group" aria-label="${tr("การเตือน", "Alerts")}"><h3>${tr("การเตือน", "Alerts")}</h3>

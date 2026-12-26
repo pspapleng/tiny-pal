@@ -11,6 +11,8 @@ Changes people will notice, newest first. Versions follow [Semantic Versioning](
 - While a job waits for you and others go on, the character stays orange longer: 30 seconds for the waiting job, then 10 for the others. It no longer looks asleep late at night while it calls you
 - Small buttons are easier to hit, and the ones for a job that waits show clearly where you are when you use the keyboard
 - The first screen says what tiny-pal does, and the guide names both colors of a working job: a blue character and a green light
+- A job that has waited for you over 30 minutes is no longer called stuck. The character says that it still waits and for how long, and looks impatient instead of worried
+- Plainer words in both languages, on every page and in the chat: "All quiet now" instead of "No jobs left" while jobs only rest, "Running a command for 15 min" instead of a tool's name, and a skipped update says what to do next
 
 ## 0.1.9 (2026-12-26)
 
