@@ -180,7 +180,8 @@ function moodOf(sessions, conflicts = []) {
   const run = (T.since_rest || 0) / 3600, worked = tr(`AI ทำงานมา ${Math.floor(run)} ชั่วโมงแล้ว${sinceRest(T)}`, `AI has worked for ${Math.floor(run)} hours${sinceRest(T)}`);
   // before sleepy: that many hours are mostly reached late at night
   if (run >= SPENT_HOURS) return m("spent", tr("หมดแรง", "Worn out"), tr("หมดแรงแล้ว", "Worn out."), worked);
-  if ((hour >= 23 || hour < 5) && h > 0) return m("sleepy", tr("ง่วง", "Sleepy"), tr("ง่วงแล้ว", "Getting sleepy."), tr("ดึกแล้วยังมีงานอยู่", "It's late and there is still work"));
+  // awake while a job waits: shut eyes would say there is nothing to do
+  if ((hour >= 23 || hour < 5) && h > 0 && !waits.length) return m("sleepy", tr("ง่วง", "Sleepy"), tr("ง่วงแล้ว", "Getting sleepy."), tr("ดึกแล้วยังมีงานอยู่", "It's late and there is still work"));
   if (run >= TIRED_HOURS) return m("tired", tr("เหนื่อย", "Tired"), tr("เหนื่อยแล้ว", "Tired now."), worked);
   if (T.done_hour >= 3) return m("proud", tr("ภูมิใจ", "Proud"), tr("ภูมิใจ", "Proud."), tr(`ชั่วโมงเดียวเสร็จไปตั้ง ${T.done_hour} รอบ`, `${T.done_hour} requests finished in the past hour`));
   if (working >= 3 || rate >= 30) return m("excited", tr("ตื่นเต้น", "Excited"), tr("ตื่นเต้น", "Excited."), working >= 3 ? tr(`ทำพร้อมกัน ${working} งาน`, `${working} jobs at once`) : tr(`นาทีเดียวทำไป ${rate} ขั้นตอน`, `${rate} steps a minute`));
@@ -838,8 +839,8 @@ let lastSig = "", liveDetail = new Map();
 
 // Which job the character talks about. With nothing waiting it is the first in the list. With jobs waiting for a
 // person it takes turns: a waiting job, then the other work, then the next waiting job, so orange does not hide the rest.
-// A job that starts waiting goes first and stays longer. `held`: someone is about to press or read, so keep still.
-const TURN_SEC = 10, NEW_WAIT_SEC = 30;
+// A waiting job stays longer than the other work, so that a glance from far away mostly finds orange; one that starts waiting goes first. `held`: someone is about to press or read, so keep still.
+const TURN_SEC = 10, WAIT_SEC = 30;
 let turn = { key: "", other: false, until: 0 }, knownWaits = null;
 const saidAt = new Map(); // waiting job -> when it last had its turn
 function pickLead(list, now = Date.now(), held = false) {
@@ -857,10 +858,10 @@ function pickLead(list, now = Date.now(), held = false) {
   const fresh = knownWaits && waits.find(o => !knownWaits.has(o.key)); // none on the first look: all of it is old news
   knownWaits = new Set(waits.map(o => o.key));
   for (const k of saidAt.keys()) if (!knownWaits.has(k)) saidAt.delete(k);
-  if (fresh) return give(fresh, NEW_WAIT_SEC);
+  if (fresh) return give(fresh, WAIT_SEC);
   if (current && now < turn.until) return current;
   if (current && !turn.other && other) return give(other, TURN_SEC);
-  return give(waits.reduce((a, b) => (saidAt.get(b.key) || 0) < (saidAt.get(a.key) || 0) ? b : a), TURN_SEC);
+  return give(waits.reduce((a, b) => (saidAt.get(b.key) || 0) < (saidAt.get(a.key) || 0) ? b : a), other ? WAIT_SEC : TURN_SEC); // only waiting jobs: orange all the time, so their names change sooner
 }
 // welcome back: one line about the time away takes the place of the status line for a while (voice.js decides when).
 // It stands in the bubble like the status does, so the button stays, and a resting character wakes up to say it

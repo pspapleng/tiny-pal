@@ -17,7 +17,7 @@
   box.className = "meet intro start";
   box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "meetTitle");
   box.innerHTML = `<div class="pal-lang meet-lang" role="group" aria-label="ภาษา Language">${[["th", "ไทย"], ["en", "English"]].map(([l, t]) => `<button type="button" data-lang="${l}" lang="${l}" aria-pressed="${l === LANG}">${t}</button>`).join("")}</div>
-    <div class="meet-first"><div class="meet-stand"><i class="meet-beam"></i>${PAD}</div><p>${tr("มีเพื่อนใหม่รออยู่", "A new friend is waiting")}</p><button type="button" class="meet-begin">${tr("เริ่ม", "Start")}</button></div>
+    <div class="meet-first"><div class="meet-stand"><i class="meet-beam"></i>${PAD}</div><p>${tr("มีเพื่อนใหม่รออยู่", "A new friend is waiting")}</p><p class="meet-what">${tr("เพื่อนตัวนี้จะคอยดูงานที่คุณสั่ง Claude Code ไว้ แล้วเรียกเมื่อมีงานรอคุณตอบ", "It watches your Claude Code jobs, and calls you when one needs a reply")}</p><button type="button" class="meet-begin">${tr("เริ่ม", "Start")}</button></div>
     <h1 id="meetTitle">${tr("เลือกตัวที่จะมาเฝ้างานให้", "Choose who watches your jobs")}</h1>
     <p class="meet-hint">${tr("กดที่ตัวไหน ตัวนั้นจะตื่นมาคุยด้วย", "Press one to wake it and hear it talk")}</p>
     <div class="meet-row">${B.CHARACTERS.map((c, i) => `<button type="button" class="meet-one" style="--i:${i}" data-pick="${c.id}">

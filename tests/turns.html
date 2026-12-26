@@ -23,14 +23,14 @@ try {
   fresh(); same("no jobs", String(pickLead([])), "undefined");
   fresh(); same("nothing waiting", run([D, W, Z], [0, 10, 20]), "d d d");
   fresh(); same("one waiting, rest asleep", run([A, Z], [0, 10, 20]), "A A A");
-  fresh(); same("one waiting and work", run([A, W], [0, 9, 10, 19, 20, 30]), "A A w w A w");
-  fresh(); same("three waiting and work", run([A, B, C, W], [0, 10, 20, 30, 40, 50, 60]), "A w B w C w A");
+  fresh(); same("one waiting and work", run([A, W], [0, 29, 30, 39, 40, 69, 70]), "A A w w A A w");
+  fresh(); same("three waiting and work", run([A, B, C, W], [0, 30, 40, 70, 80, 110, 120]), "A w B w C w A");
   fresh(); same("only waiting ones", run([A, B, C, Z], [0, 10, 20, 30]), "A B C A");
   fresh(); same("old finished job is not a turn", run([A, job("d", "done", { fresh: false })], [0, 10]), "A A");
   fresh(); run([A, W], [0, 10]);
   same("a new one comes at once and stays 30 s", run([A, B, W], [12, 41, 42, 52]), "B B w A");
   fresh(); run([A, B, W], [0]);
-  same("answered: the next one waiting comes at once", run([B, W], [3, 13]), "B w");
+  same("answered: the next one waiting comes at once", run([B, W], [3, 32, 33]), "B B w");
   fresh(); run([A, B, W], [0]);
   same("held", run([A, B, W], [10, 60, 200], true), "A A A");
   same("let go", run([A, B, W], [202, 203]), "A w");

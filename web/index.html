@@ -213,7 +213,13 @@
   .past-day :is(#mood, #tlRange, .of-day .hint) { display: none; }
   .past-line { margin: 10px 0 0; font-size: 13px; color: var(--dim); } .past-line:empty, .now-reading .past-line { display: none; }
   :is(.day-nav button, .why-time, .spent-close, .tl-open, .tl-dots, .tl-again, .row-menu button, .today #ring):focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+  .tl-step button:focus-visible { outline: 2px solid #fff; outline-offset: 1px; z-index: 1; } .alert button:focus-visible { outline: 2px solid #04101A; outline-offset: -4px; }
   .day-nav .back:focus-visible { outline-offset: -3px; outline-color: #04101E; } /* its corners are cut, and an outline outside with them */
+
+  /* small on the page, easier to hit: the area around them counts too */
+  :is(.tl-step button, .why-time, .tl-again, .bars-sum button) { position: relative; }
+  :is(.tl-step button, .why-time, .tl-again, .bars-sum button, .tl-dots)::after { content: ""; position: absolute; inset: -4px 0; }
+  .tl-name { padding-block: 1.5px; margin-block: -1.5px; } .tl-open { position: relative; } .tl-open::after { content: ""; position: absolute; inset: -1.5px 0; }
 
   /* where the time went: takes the place of Latest, so the character stays in view */
   .today #ring { cursor: pointer; } .today #ring:hover { filter: brightness(1.25); }

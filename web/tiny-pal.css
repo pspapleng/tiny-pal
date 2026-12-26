@@ -72,7 +72,7 @@
     background: var(--wait); color: #1A0A02; white-space: nowrap; cursor: pointer;
     clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
   }
-  .bubble button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  :is(.bubble, .pal-update) button:focus-visible { outline: 2px solid #04101A; outline-offset: -4px; } /* inside: the cut corners would clip it, and white is too close to orange */
 
   /* hologram: pedestal, beam, flicker, rolling scan band */
   .pad { position: absolute; left: 0; top: 0; overflow: visible; }
@@ -145,7 +145,7 @@
   .card.pop { background-color: rgba(4, 10, 28, .95); } /* a card can sit over the list in a large window: keep what is behind from showing through */
   .card.pop { top: 56px; bottom: auto; width: min(200px, 42%); min-width: 170px; z-index: 4; animation: pop .18s ease-out; }
   @keyframes pop { from { transform: scale(.9); opacity: 0; } }
-  .card .x { position: absolute; right: 6px; top: 4px; background: none; border: 0; color: var(--c); font: inherit; font-size: 15px; cursor: pointer; padding: 2px 6px; }
+  .card .x { position: absolute; right: 6px; top: 4px; background: none; border: 0; color: var(--c); font: inherit; font-size: 15px; cursor: pointer; padding: 2px 6px; min-width: 24px; min-height: 24px; }
   .card .go { margin-top: 6px; font: inherit; font-size: 13px; font-weight: 700; padding: 4px 10px; border: 1px solid var(--c); background: var(--c); color: #04101A; cursor: pointer;
     clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
   .card .go:disabled { background: none; color: var(--c); opacity: .6; cursor: default; }
@@ -356,7 +356,6 @@ body.pip { margin: 0; background: #070B1A; overflow: hidden; }
     background: var(--cyan); color: #02141F;
     clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
   }
-  .pal-update button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .pal-update.inline { position: static; margin-left: 18px; padding: 3px 10px; font-size: 13px; box-shadow: none; }
   .pal-update.inline small:not(.why) { display: none; }
   .pal-update.inline .why { flex-basis: auto; }
@@ -393,8 +392,9 @@ body.pip { margin: 0; background: #070B1A; overflow: hidden; }
 /* buttons with cut corners are clipped to their shape: while the hint shows, the clip also takes in the area where it is */
 .ic-btn[data-tip]:is(:hover, :focus-visible, .told) { z-index: 60; opacity: 1; clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%,
   calc(100% - 6px) calc(100% + 5px), calc(100% + 1px) calc(100% + 5px), calc(100% + 1px) calc(100% + 160px), -260px calc(100% + 160px), -260px calc(100% + 5px), calc(100% - 6px) calc(100% + 5px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+.hint::before { content: ""; position: absolute; inset: -5px; } /* easier to hit than it looks */
 .hint { display: inline-flex; color: var(--muted, #7FA8BF); cursor: help; font-size: 15px; }
-.hint:hover, .hint:focus-visible { color: var(--cyan); outline: none; }
+.hint:hover, .hint:focus-visible { color: var(--cyan); outline: none; } .hint:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* talk to P.A.L.: a floating button in the corner opens and closes a small window above it */
 .chat-dock { position: fixed; right: 18px; bottom: 18px; z-index: 55; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }

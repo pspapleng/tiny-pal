@@ -41,6 +41,7 @@ try {
   };
   same("7.9 hours", mood(14, 7.9), "calm"); same("8 hours", mood(14, 8), "tired"); same("9.9 hours", mood(14, 9.9), "tired"); same("10 hours", mood(14, 10), "spent");
   same("8 hours, late", mood(23, 8), "sleepy"); same("9.9 hours, late", mood(23, 9.9), "sleepy"); same("10 hours, late", mood(23, 10), "spent"); same("10 hours, a job stuck", mood(14, 10, [{ st: "working", stuck: "x" }]), "worried");
+  same("late, a job waits", mood(23, 1, [{ st: "waiting", age: 60 }]), "calm"); same("late, tired, a job waits", mood(23, 8, [{ st: "waiting", age: 60 }]), "tired"); same("late, none waits", mood(23, 1, [{ st: "working" }]), "sleepy");
   same("worn out, done", moodShown("done", "spent"), ""); same("worn out, asleep", moodShown("sleep", "spent"), "");
   // no Thai is left in an English page: every answer in the chat, with every kind of job, and every line of the characters
   const jobs = [{ st: "waiting", wf: "approval" }, { st: "waiting" }, { st: "working", stuck: stuckText({ tool: "Bash", sec: 900 }), subs: 2 }, { st: "done", failed: failedText("other") }, { st: "sleeping", full: true }]
